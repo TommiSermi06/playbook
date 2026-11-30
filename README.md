@@ -3,6 +3,14 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.52 — quiz del playbook per i giocatori
+
+- I giocatori, dal link condiviso (telefono: riga «🎯 Quiz del playbook»; computer: pulsante 🎯), rispondono a 10 domande create da sole dagli schemi (`quiz.js`, `quiz.css`): «Come si chiama questo schema?» (scelta fra 4 nomi, prima quelli della stessa formazione) e «In «Mesh», che cosa fa X?» (la sua traccia è nascosta e compare dopo la risposta). Si sceglie Misto, solo nomi degli schemi o solo route
+- Nome, numero e ruolo del giocatore: le domande sulle route partono da quelle del suo ruolo o numero; le domande troppo facili (il nome dello schema contiene la risposta) vanno in fondo
+- Le route senza nome (disegnate a mano o importate da Playmaker) vengono riconosciute dalla forma: Fly, Slant, Flat, Hitch, Curl, Comeback, Out, In/Drag, Post, Corner, Wheel. Solo quando la forma è chiara: sulle forme dubbie nessuna domanda. Nomi simili (Drag/In, Fly/Go/Fade…) non compaiono mai insieme tra le risposte
+- A fine quiz punteggio, «Da ripassare» e invio del risultato al coach (`supabase/quiz.sql`: tabella `quiz_risultati` e funzione `salva_quiz`, che dal link può solo aggiungere un risultato)
+- Coach: menu ⋯ del playbook → «Quiz dei giocatori…»: chi l'ha fatto, quante volte, ultimo e miglior punteggio, gli schemi sbagliati più spesso; «Prova il quiz» (senza salvare) e «Azzera i risultati» (solo il proprietario). Sul telefono la riga «🎯 Quiz dei giocatori»
+
 ## Versione 0.51 — il Mister cammina davvero
 
 - La posa della camminata è divisa in pezzi (busto, fianchi, gamba dietro, gamba davanti: `img/mister-cammina-*.webp`) e le gambe oscillano dall'anca in direzioni opposte, con il corpo che sale e scende a ogni passo; verso sinistra si specchia, il logo resta dritto
@@ -354,5 +362,7 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `stampa.js` — stampa e PDF del playbook
 - `playbook.js` — più playbook (Tackle/Flag), pagina «I tuoi playbook»
 - `supabase/setup.sql` — tabelle e regole di sicurezza
+- `quiz.js`, `quiz.css` — quiz del playbook per i giocatori e risultati per lo staff (computer e telefono)
+- `supabase/quiz.sql` — risultati del quiz (da lanciare una volta nell'SQL Editor)
 - `lib/` — librerie Supabase e pdf.js (incluse, senza CDN)
 - `app.js` — disegno del campo, trascinamento, schermate

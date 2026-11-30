@@ -380,11 +380,21 @@ function apriPlaybook(pb, { sostituisci = false } = {}) {
   $("#banner-proposte").hidden = !pb.proprietario || pb.permesso !== "proposta";
   if (typeof mostraContoProposte === "function") mostraContoProposte();
   $("#btn-pb-indietro").hidden = Stato.vista;
+  // Quiz: i giocatori si mettono alla prova; lo staff vede i risultati (../quiz.js)
+  const domande = Quiz.quanteDomande(schemi);
+  $("#riga-quiz").hidden = !(domande.schemi || domande.route) || (!Stato.vista && !Cloud.attivo);
+  $("#titolo-quiz-m").textContent = Stato.vista ? "Quiz del playbook" : "Quiz dei giocatori";
+  $("#sotto-quiz-m").textContent = Stato.vista ? "Mettiti alla prova sugli schemi" : "Chi ha studiato e cosa ripassare";
   impostaSegmentato($("#scelta-lato"), Stato.lato);
   mostraFiltri();
   mostraElenco();
   vai("schermata-playbook", { sostituisci });
 }
+
+$("#btn-quiz-m").addEventListener("click", () => {
+  if (!Stato.pb) return;
+  Quiz.apri({ schemi: schemiDi(Stato.pb), playbook: Stato.pb, codice: CODICE_VISTA, coach: !Stato.vista });
+});
 
 function impostaSegmentato(gruppo, valore) {
   gruppo.querySelectorAll("button").forEach((b) => b.classList.toggle("attivo", b.dataset.valore === valore));

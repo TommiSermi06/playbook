@@ -362,6 +362,32 @@ const Cloud = {
     return data; // null se il link non esiste più
   },
 
+  /* ---------------- Quiz dei giocatori (supabase/quiz.sql) ---------------- */
+
+  // Il giocatore, dal link condiviso, aggiunge il suo risultato (senza account)
+  async salvaQuiz(codice, r) {
+    const { data, error } = await this.client.rpc("salva_quiz", {
+      codice_link: codice, nome_giocatore: r.nome, numero_giocatore: r.numero || "",
+      ruolo_giocatore: r.ruolo || "", punti_fatti: r.punti, domande: r.totale, sbagliati: r.errori,
+    });
+    if (error) throw new Error(traduciErrore(error));
+    return data === true;
+  },
+
+  // Lo staff legge i risultati di un playbook (i più recenti prima)
+  async risultatiQuiz(idPlaybook) {
+    const { data, error } = await this.client.from("quiz_risultati")
+      .select("id, nome, numero, ruolo, punti, totale, errori, creato")
+      .eq("playbook", idPlaybook).order("creato", { ascending: false }).limit(1000);
+    if (error) throw new Error(traduciErrore(error));
+    return data || [];
+  },
+
+  async azzeraQuiz(idPlaybook) {
+    const { error } = await this.client.from("quiz_risultati").delete().eq("playbook", idPlaybook);
+    if (error) throw new Error(traduciErrore(error));
+  },
+
   async eliminaSchema(id) {
     const { error } = await this.client.from("schemi").delete().eq("id", id);
     if (error) throw new Error(traduciErrore(error));
@@ -399,6 +425,8 @@ function traduciErrore(errore) {
   if (/not authorized|not allowed to send/i.test(m))
     return "Supabase per ora manda mail solo agli indirizzi del tuo team: serve collegare un servizio mail (gratuito).";
   if (/collaboratori_pkey/i.test(m)) return "Questa email è già stata invitata.";
+  if (/quiz_risultati|salva_quiz/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))
+    return "Manca un passaggio su Supabase: esegui lo script «quiz.sql» nell'SQL Editor.";
   if (/condivisioni|playbook_condiviso/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))
     return "Manca un passaggio su Supabase: esegui lo script «condivisione.sql» nell'SQL Editor.";
   if (/Failed to fetch|NetworkError|network/i.test(m)) return "Nessuna connessione. Controlla internet e riprova.";

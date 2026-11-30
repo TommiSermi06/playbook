@@ -19,6 +19,7 @@
     try { var t = localStorage.getItem("playbook.m.tema"); if (t === "chiaro" || t === "scuro") document.documentElement.dataset.tema = t; } catch (e) {}
   </script>
   <link rel="stylesheet" href="mobile.css?v=m15">
+  <link rel="stylesheet" href="../quiz.css?v=m1">
 </head>
 <body>
   <!-- Schermata d'avvio, mentre controlliamo l'accesso -->
@@ -105,6 +106,15 @@
     <h1 class="titolo-grande" id="pb-titolo"></h1>
     <p class="sottotitolo-grande" id="pb-sotto"></p>
     <p class="banner" id="banner-vista" hidden>👁 Sola lettura · condiviso dal coach</p>
+    <div class="gruppo" id="riga-quiz" style="margin-top: 10px" hidden>
+      <button class="riga toccabile" id="btn-quiz-m">
+        <span class="riga-testi">
+          <span class="riga-titolo">🎯 <span id="titolo-quiz-m">Quiz del playbook</span></span>
+          <span class="riga-sotto" id="sotto-quiz-m">Mettiti alla prova sugli schemi</span>
+        </span>
+        <svg class="freccia" width="8" height="13" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </button>
+    </div>
     <div class="gruppo" id="riga-proposte-pb" style="margin-top: 10px" hidden>
       <button class="riga toccabile" id="btn-proposte-pb">
         <span class="riga-testi"><span class="riga-titolo">📥 Proposte dello staff da decidere</span></span>
@@ -351,9 +361,10 @@
   <script src="../tracce.js?v=m14"></script>
   <script src="../animazione.js?v=m14"></script>
   <script src="../speciali.js?v=m15"></script>
-  <script src="../cloud.js?v=m1"></script>
+  <script src="../cloud.js?v=m2"></script>
+  <script src="../quiz.js?v=m1"></script>
   <!-- ...e la logica tutta nuova per il telefono -->
-  <script src="mobile.js?v=m15"></script>
+  <script src="mobile.js?v=m16"></script>
   <script src="editor.js?v=m14"></script>
   <script src="proposte.js?v=m3"></script>
   <script>

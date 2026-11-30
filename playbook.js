@@ -298,6 +298,15 @@ document.querySelectorAll("#filtro-home .segmento").forEach((b, i) =>
     disegnaHome();
   }));
 
+/* ---------- Quiz dei giocatori (quiz.js) ----------
+   Dal link condiviso: il giocatore fa il quiz. Per lo staff: i risultati. */
+function apriQuiz(pb = playbookCorrente) {
+  if (!pb) return;
+  if (typeof salvaInSospeso === "function" && !CODICE_VISTA) salvaInSospeso();
+  Quiz.apri({ schemi: schemiDelPlaybook(pb.id), playbook: pb, codice: CODICE_VISTA, coach: !CODICE_VISTA });
+}
+$("#btn-quiz").addEventListener("click", () => apriQuiz());
+
 /* ---------- Menu ⋯ della scheda ---------- */
 function apriMenuScheda(bottone, pb) {
   chiudiMenuScheda();
@@ -308,12 +317,14 @@ function apriMenuScheda(bottone, pb) {
   const voci = pb.proprietario ? [
     ["Apri", () => apriPlaybook(pb.id)],
     ["Duplica (una copia tutta mia)", () => duplicaPlaybook(pb)],
+    ["Quiz dei giocatori…", () => apriQuiz(pb)],
     ["Esporta (copia di sicurezza)", () => esportaPlaybook(pb)],
     ["Lascia il playbook…", () => lasciaPlaybook(pb), "distruttiva"],
   ] : [
     ["Apri", () => apriPlaybook(pb.id)],
     ["Rinomina…", () => apriFoglioPlaybook(pb)],
     ["Condividi e co-allenatori…", () => apriFoglioCondividi(pb)],
+    ["Quiz dei giocatori…", () => apriQuiz(pb)],
     ["Duplica", () => duplicaPlaybook(pb)],
     ["Rinomina un ruolo…", () => apriRinominaRuolo(pb)],
     ["Applica dati da file (numeri, situazioni, categorie, tag)…", () => scegliFilePartita(pb)],

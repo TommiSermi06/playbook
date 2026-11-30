@@ -413,6 +413,7 @@ async function apriVista(codice) {
   scriviLocale(Playbook.chiave, [dati.playbook]);
 
   document.body.classList.add("sola-lettura", "blocco-modifiche");
+  $("#btn-quiz").hidden = false; // i giocatori fanno il quiz (quiz.js)
   $("#nome-schema").readOnly = true;
   $("#note-schema").readOnly = true;
   $("#note-schema").placeholder = "Nessuna nota";
