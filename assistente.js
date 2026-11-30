@@ -30,26 +30,133 @@ const chiaveMister = (cosa) => `playbook.mister.${cosa}.${(typeof Cloud !== "und
 const leggiMister = (cosa, predefinito) => leggiLocale(chiaveMister(cosa)) || predefinito;
 const scriviMister = (cosa, valore) => scriviLocale(chiaveMister(cosa), valore);
 
-/* ---------- L'omino (SVG) ---------- */
-const SVG_MISTER = `
-<svg viewBox="0 0 60 80" width="52" height="70" aria-hidden="true">
-  <ellipse class="m-ombra" cx="30" cy="77" rx="15" ry="3"/>
-  <g class="m-gamba m-gamba-dietro"><path d="M27 52 L25 70" /><path d="M25 70 l-5 1" class="m-scarpa"/></g>
-  <g class="m-gamba m-gamba-avanti"><path d="M33 52 L35 70" /><path d="M35 70 l5 1" class="m-scarpa"/></g>
-  <path class="m-corpo" d="M20 34 q10 -6 20 0 l2 20 h-24 z"/>
-  <path class="m-colletto" d="M26 30 l4 5 l4 -5"/>
-  <g class="m-braccio-lavagna"><path class="m-braccio" d="M40 36 l6 9"/><rect class="m-lavagna" x="41" y="40" width="11" height="14" rx="1.5"/><path class="m-segno" d="M44 44 l5 0 M44 47 l3 0 M44 50 l4 0"/></g>
-  <path class="m-braccio" d="M20 36 l-5 10"/>
-  <g class="m-testa">
-    <circle class="m-viso" cx="30" cy="22" r="9"/>
-    <path class="m-cappello" d="M20.6 20.5 C20.6 14.5 24.6 11.6 30 11.6 C35.4 11.6 39.4 14.5 39.4 20.5 Z"/>
-    <path class="m-visiera" d="M37.5 19.4 C41.5 19 45 19.6 46.5 21.2 C42.5 21.9 39.5 21.6 37 21 Z"/>
-    <circle class="m-bottone" cx="30" cy="11.9" r="1.1"/>
-    <circle class="m-occhio" cx="33" cy="22.5" r="1.1"/>
-    <path class="m-bocca" d="M31 26.5 q2 1.2 4 0"/>
-    <path class="m-fischietto" d="M29 30 q-2 4 1 6"/>
-  </g>
-</svg>`;
+/* ---------- L'omino in 3D (immagini in img/, fatte con Higgsfield) ----------
+   Quattro pose: cammina, fermo, pensa, saluta. Polo e cappellino nelle
+   immagini sono magenta «segnaposto»: qui vengono ricolorati con il colore
+   della squadra del coach (preso dal suo logo), mantenendo luci e ombre, e
+   sullo stemma bianco del cappellino si mette il logo della squadra.
+   La camminata è resa con un dondolio e un saltello; verso sinistra
+   l'omino si specchia (il logo no). */
+const POSE_MISTER = ["cammina", "fermo", "pensa", "saluta"];
+// Dove sta lo stemma del cappellino in ogni posa (frazioni della larghezza / altezza dell'immagine)
+const STEMMI_MISTER = {"cammina": {"cx": 0.5179, "cy": 0.0429, "rx": 0.0487, "ry": 0.0202}, "fermo": {"cx": 0.4913, "cy": 0.0369, "rx": 0.0607, "ry": 0.019}, "pensa": {"cx": 0.4286, "cy": 0.0369, "rx": 0.0556, "ry": 0.019}, "saluta": {"cx": 0.5269, "cy": 0.0333, "rx": 0.0448, "ry": 0.0179}};
+const COLORE_MISTER_PREDEFINITO = "#1F5E3B"; // senza logo: verde campo
+
+function posaMister(posa) {
+  const img = Mister.el && Mister.el.querySelector(".mister-img");
+  if (!img) return;
+  const src = (Mister.immagini && Mister.immagini[posa]) || `img/mister-${posa}.webp`;
+  if (img.dataset.posa === posa && img.getAttribute("src") === src) return;
+  img.dataset.posa = posa;
+  img.src = src;
+  Mister.el.dataset.posa = posa;
+  // il logo della squadra sullo stemma del cappellino
+  const logo = Mister.el.querySelector(".mister-logo");
+  const st = STEMMI_MISTER[posa];
+  if (logo && st) {
+    const k = 1.35; // un po' più grande dello stemma, così si riconosce
+    Object.assign(logo.style, {
+      left: `${(st.cx - st.rx * k) * 100}%`, top: `${(st.cy - st.ry * k * 1.6) * 100}%`,
+      width: `${st.rx * 2 * k * 100}%`, height: `${st.ry * 2 * k * 1.6 * 100}%`,
+    });
+  }
+}
+
+/* Colore principale del logo: il più frequente tra i pixel colorati
+   (si ignorano trasparente, bianco, nero e grigi). null se non si può leggere. */
+function coloreDelLogo(url) {
+  return new Promise((ok) => {
+    if (!url) return ok(null);
+    const img = new Image();
+    if (!url.startsWith("data:")) img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const lato = 96;
+        const c = document.createElement("canvas");
+        c.width = c.height = lato;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, lato, lato);
+        const d = ctx.getImageData(0, 0, lato, lato).data;
+        const gruppi = new Map(); // tinta (a passi di 15°) → { peso, s, l }
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 128) continue;
+          const [h, s, l] = rgbInHsl(d[i], d[i + 1], d[i + 2]);
+          if (s < 0.25 || l < 0.08 || l > 0.9) continue;
+          const k = Math.round(h * 24) % 24;
+          const g = gruppi.get(k) || { peso: 0, h: 0, s: 0, l: 0 };
+          g.peso += s; g.h += h * s; g.s += s * s; g.l += l * s;
+          gruppi.set(k, g);
+        }
+        const migliore = [...gruppi.values()].sort((a, b) => b.peso - a.peso)[0];
+        if (!migliore) return ok(null);
+        ok([migliore.h / migliore.peso, migliore.s / migliore.peso, migliore.l / migliore.peso]);
+      } catch { ok(null); } // es. logo di un altro sito che non si può leggere
+    };
+    img.onerror = () => ok(null);
+    img.src = url;
+  });
+}
+
+// Ricolora il magenta di un'immagine con il colore della squadra [h, s, l]
+function ricoloraMister(url, [th, ts, tl]) {
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      const dati = ctx.getImageData(0, 0, c.width, c.height);
+      const d = dati.data;
+      const MEDIA_L = 0.5; // luce media del magenta nelle immagini
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 10) continue;
+        const [h, s, l] = rgbInHsl(d[i], d[i + 1], d[i + 2]);
+        const gradi = h * 360;
+        // quanto è «magenta» (bordi sfumati inclusi)
+        const tinta = Math.max(0, 1 - Math.abs(gradi - 312) / 34);
+        const peso = Math.min(1, tinta * 1.6) * Math.min(1, Math.max(0, (s - 0.18) / 0.25));
+        if (peso <= 0) continue;
+        const nl = Math.min(0.95, Math.max(0.04, tl + (l - MEDIA_L) * 0.9));
+        const [r, g, b] = hslInRgb(th, Math.min(1, ts * 1.05), nl);
+        d[i] = Math.round(d[i] * (1 - peso) + r * peso);
+        d[i + 1] = Math.round(d[i + 1] * (1 - peso) + g * peso);
+        d[i + 2] = Math.round(d[i + 2] * (1 - peso) + b * peso);
+      }
+      ctx.putImageData(dati, 0, 0);
+      ok(c.toDataURL("image/webp", 0.92));
+    };
+    img.onerror = ko;
+    img.src = url;
+  });
+}
+
+// Prepara le pose con i colori e il logo della squadra (una volta, e di nuovo se il logo cambia)
+async function preparaSquadraMister() {
+  const logo = (typeof Squadra !== "undefined" && Squadra.logo) || null;
+  if (Mister.logoPreparato === logo || Mister.inPreparazione) return;
+  Mister.inPreparazione = true;
+  try {
+    const colore = (await coloreDelLogo(logo)) || (() => {
+      const h = COLORE_MISTER_PREDEFINITO;
+      return rgbInHsl(parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16));
+    })();
+    const immagini = {};
+    for (const posa of POSE_MISTER) immagini[posa] = await ricoloraMister(`img/mister-${posa}.webp`, colore);
+    Mister.immagini = immagini;
+    Mister.logoPreparato = logo;
+    const img = Mister.el && Mister.el.querySelector(".mister-logo");
+    if (img) { img.hidden = !logo; if (logo) img.src = logo; }
+    if (Mister.el) { const posa = Mister.el.dataset.posa || "fermo"; Mister.el.querySelector(".mister-img").dataset.posa = ""; posaMister(posa); }
+    const avatar = document.querySelector(".chat-mister-avatar img");
+    if (avatar) avatar.src = immagini.saluta;
+  } catch (e) {
+    console.warn("Mister: colori della squadra non applicati", e);
+    Mister.logoPreparato = logo; // non riprovare all'infinito
+  } finally {
+    Mister.inPreparazione = false;
+  }
+}
 
 function creaMister() {
   if (Mister.el) return;
@@ -59,10 +166,10 @@ function creaMister() {
   omino.id = "mister";
   omino.title = "Il Mister: clicca per parlargli";
   omino.setAttribute("aria-label", "Apri la chat con il Mister");
-  omino.innerHTML = `${SVG_MISTER}<span class="mister-fumetto" id="mister-fumetto"></span>`;
+  omino.innerHTML = `<span class="mister-specchio"><span class="mister-corpo"><img class="mister-img" src="img/mister-fermo.webp" alt="" draggable="false"><img class="mister-logo" alt="" hidden draggable="false"></span></span><span class="mister-ombra"></span><span class="mister-fumetto" id="mister-fumetto"></span>`;
   omino.addEventListener("click", () => (Mister.aperto ? chiudiChatMister() : apriChatMister()));
-  omino.addEventListener("mouseenter", () => { Mister.fermoFino = Infinity; omino.classList.add("fermo"); fumetto("Chiedimi qualcosa!"); });
-  omino.addEventListener("mouseleave", () => { if (!Mister.aperto) Mister.fermoFino = performance.now() + 800; });
+  omino.addEventListener("mouseenter", () => { Mister.fermoFino = Infinity; Mister.sopra = true; omino.classList.add("fermo"); fumetto("Chiedimi qualcosa!"); });
+  omino.addEventListener("mouseleave", () => { Mister.sopra = false; if (!Mister.aperto) Mister.fermoFino = performance.now() + 800; });
   document.body.appendChild(omino);
 
   const chat = document.createElement("section");
@@ -71,7 +178,7 @@ function creaMister() {
   chat.hidden = true;
   chat.innerHTML = `
     <header class="chat-mister-testa">
-      <span class="chat-mister-avatar">🧢</span>
+      <span class="chat-mister-avatar"><img src="img/mister-saluta.webp" alt=""></span>
       <span class="chat-mister-titoli"><strong>Il Mister</strong><span>Anteprima · disegno le route e annoto le tue idee</span></span>
       <button type="button" class="chat-mister-btn" id="mister-idee" title="Il taccuino delle idee">📝</button>
       <button type="button" class="chat-mister-btn" id="mister-chiudi" title="Chiudi (Esc)">✕</button>
@@ -108,9 +215,9 @@ function zonaMister() {
   const editor = $("#editor");
   if (centro && editor && !editor.hidden && !document.body.classList.contains("in-home")) {
     const r = centro.getBoundingClientRect();
-    return { sinistra: r.left + 10, destra: r.right - 70 };
+    return { sinistra: r.left + 10, destra: r.right - 90 };
   }
-  return { sinistra: 10, destra: innerWidth - 70 };
+  return { sinistra: 10, destra: innerWidth - 90 };
 }
 
 function passoMister(adesso) {
@@ -134,6 +241,10 @@ function passoMister(adesso) {
   Mister.x = Math.max(z.sinistra, Math.min(z.destra, Mister.x));
   omino.style.transform = `translateX(${Math.round(Mister.x)}px)`;
   omino.classList.toggle("verso-sinistra", Mister.verso < 0);
+  // colori e logo della squadra (si rifà se il coach cambia logo)
+  if (typeof Squadra !== "undefined" && Mister.logoPreparato !== (Squadra.logo || null)) preparaSquadraMister();
+  // la posa giusta per quello che sta facendo
+  posaMister(omino.classList.contains("pensa") ? "pensa" : (Mister.sopra || Mister.salutaFino > adesso) ? "saluta" : fermo ? "fermo" : "cammina");
   posizionaChatMister();
   requestAnimationFrame(passoMister);
 }
@@ -180,6 +291,7 @@ function accendiMister(acceso, { salva = true } = {}) {
 function apriChatMister() {
   creaMister();
   Mister.aperto = true;
+  Mister.salutaFino = performance.now() + 1600; // saluta quando apri la chat
   $("#mister-fumetto").classList.remove("visibile");
   const chat = $("#chat-mister");
   chat.hidden = false;
@@ -209,7 +321,7 @@ function posizionaChatMister() {
   // dentro la zona dove cammina (sopra il campo, non sopra l'elenco o il pannello)
   const z = zonaMister();
   const minimo = Math.max(10, z.sinistra - 4), massimo = Math.min(innerWidth - 10, z.destra + 66) - larg;
-  const left = Math.max(minimo, Math.min(massimo, Mister.x + 26 - larg / 2));
+  const left = Math.max(minimo, Math.min(massimo, Mister.x + (Mister.el ? Mister.el.offsetWidth / 2 : 26) - larg / 2));
   chat.style.left = `${left}px`;
 }
 
@@ -282,9 +394,10 @@ function inviaAlMister() {
   Mister.el.classList.add("pensa");
   setTimeout(() => {
     Mister.el.classList.remove("pensa");
+    Mister.salutaFino = 0;
     rispostaMister(capisciMister(testo));
     mostraProposteMister();
-  }, 450);
+  }, 900);
 }
 
 /* ==========================================================================

@@ -3,6 +3,11 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.50 — il Mister in 3D con i colori della squadra
+
+- Il Mister è un personaggio 3D (immagini in `img/`, fatte con Higgsfield) con quattro pose: cammina, fermo (respira), pensa (mentre risponde), saluta (passandoci sopra o aprendo la chat)
+- Polo e cappellino prendono il colore principale del logo della squadra (ricolorati nel browser, con luci e ombre), e il logo della squadra va sullo stemma del cappellino; senza logo, verde campo
+
 ## Versione 0.48 — il Mister (assistente in anteprima, senza intelligenza artificiale)
 
 - Un piccolo allenatore cammina in fondo allo schermo, si ferma, si guarda intorno; un clic apre la chat (`assistente.js`). Si accende con 🧢 in fondo alla barra laterale o nella pagina dei playbook: di base è spento
