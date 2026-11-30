@@ -416,6 +416,11 @@ function costruisciStampa(opzioni, contenitore = $("#stampa"), { anteprima = fal
 
 function costruisciPagine(opzioni, contenitore) {
   // Wristband, call sheet e scout cards hanno una loro impaginazione (partita.js)
+  if (opzioni.tipo === "foglio") { // foglio partita da compilare a mano (foglio-partita.js)
+    contenitore.innerHTML = "";
+    contenitore.className = "stampa tipo-foglio";
+    return { ...costruisciFoglioPartita(opzioni, contenitore), orizzontale: false, carta: "A4" };
+  }
   if (opzioni.tipo === "wristband" || opzioni.tipo === "callsheet" || opzioni.tipo === "scout") {
     contenitore.innerHTML = "";
     contenitore.className = `stampa campo-${opzioni.campo || "chiaro"} tipo-${opzioni.tipo}`;

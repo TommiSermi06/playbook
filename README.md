@@ -3,6 +3,12 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.54 — foglio partita di carta (quando il telefono non si può usare)
+
+- Stampa → nuovo tipo **«Foglio partita»** (`foglio-partita.js`): 3 fogli A4 da 32 righe numerate (Chiamata, Yarde, Esito, Gioc. #, Down & dist. di controllo, Note), con campi Avversario / Data / Scrive e la legenda dei codici. Stili: «Con le chiamate» (accanto l'elenco numero → schema, così si scrive solo il numero) o «Solo righe»
+- Codici: esito C corsa · P completo · I incompleto · S sack · INT intercetto · F fumble perso · PEN penalità; nella colonna Chiamata «D P25» inizio drive (D L30 loro 30), PUNT, FG OK / FG NO
+- A fine partita: Partite e statistiche → **«＋ Aggiungi dal foglio»**: si incolla il foglio trascritto (una riga per azione, es. `12 +5 C #22`, anche col nome dello schema), l'anteprima ricalcola down, distanza e posizione di ogni azione e segna in rosso le righe da correggere (esito o yarde mancanti, drive non iniziato) e in arancione quelle da controllare (numero non nel playbook, down & distanza scritti diversi da quelli ricalcolati, calcio dopo la fine del drive). Salvata, la partita (✍️) entra nel report e nei consigli come quelle segnate dal telefono
+
 ## Versione 0.53 — modalità partita: le azioni segnate in gara
 
 - Telefono → playbook → «Partita» → «▶︎ Nuova partita» (avversario, data). Poi «Inizia un drive» da dove parte la palla (propria 20/25/30/35, metà campo… o a mano) (`mobile/gara.js`)
@@ -376,5 +382,6 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `supabase/quiz.sql` — risultati del quiz (da lanciare una volta nell'SQL Editor)
 - `partite.js`, `partite.css` — partite segnate in gara: catena down/distanza, statistiche, consigli, report; `mobile/gara.js` la gara dal telefono; `partite-pc.js` il report sul computer
 - `supabase/partite.sql` — partite online (da lanciare una volta nell'SQL Editor)
+- `foglio-partita.js` — foglio partita da stampare e «Aggiungi dal foglio» (dal testo alla partita)
 - `lib/` — librerie Supabase e pdf.js (incluse, senza CDN)
 - `app.js` — disegno del campo, trascinamento, schermate

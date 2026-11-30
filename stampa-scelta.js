@@ -64,6 +64,14 @@ const SCHEDE_STAMPA = [
     ],
   },
   {
+    id: "foglio-partita", nome: "Foglio partita", icona: "✍️", tipo: "foglio", base: {},
+    descr: "Da compilare a mano in gara, quando non si può usare il telefono",
+    stili: [
+      { id: "elenco", nome: "Con le chiamate", descr: "32 righe e l'elenco numero → schema", opz: { stileFoglio: "elenco" } },
+      { id: "righe", nome: "Solo righe", descr: "32 righe a tutta larghezza", opz: { stileFoglio: "righe" } },
+    ],
+  },
+  {
     id: "scout", nome: "Scout cards", icona: "🃏", tipo: "scout", base: {},
     descr: "Carte grandi da mostrare alla scout team in allenamento",
     stili: [
@@ -117,6 +125,7 @@ function limiteAnteprima(opz) {
   if (opz.tipo === "wristband") return opz.wristband === "testo" ? 72 : 36;
   if (opz.tipo === "callsheet") return 45;
   if (opz.tipo === "scout") return opz.scoutPerPagina === 2 ? 2 : 1;
+  if (opz.tipo === "foglio") return 1;
   return opz.perPagina || 4;
 }
 
@@ -313,7 +322,8 @@ function aggiornaOpzioniTipo() {
   $("#opzioni-playbook").hidden = tipo !== "playbook";
   $("#opzioni-wristband").hidden = tipo !== "wristband";
   $("#opzioni-callsheet").hidden = tipo !== "callsheet";
-  $("#blocco-carta").hidden = tipo === "wristband"; // il wristband ha la misura fissa
+  $("#blocco-carta").hidden = tipo === "wristband" || tipo === "foglio"; // misura fissa
+  $("#blocco-cosa").hidden = tipo === "foglio"; // il foglio partita ha sempre le chiamate d'attacco
   const perSituazione = tipo === "callsheet" && (stile.opz.gruppiCallsheet || "situazione") === "situazione";
   $("#riga-senza-situazione").hidden = !perSituazione;
   $("#riga-note-callsheet").hidden = stile.opz.gruppiCallsheet === "griglia";
@@ -325,7 +335,17 @@ function aggiornaOpzioniTipo() {
   info.innerHTML = "";
   info.className = "info-tipo";
   const schemi = schemiDaStampare(cosaScelta());
-  if (tipo === "wristband") {
+  if (tipo === "foglio") {
+    const numerati = schemiDelPlaybook().filter((s) => s.lato === "attacco" && s.chiamata).length;
+    info.textContent = "3 fogli da 32 righe (96 azioni): l'assistente scrive chiamata, yarde, esito e giocatore. A fine partita: Partite e statistiche → ＋ Aggiungi dal foglio.";
+    if (!numerati) {
+      info.classList.add("da-fare");
+      info.textContent += " Gli schemi non hanno ancora un numero di chiamata: si potrà scrivere il nome, ma col numero è più veloce. ";
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "btn-link", textContent: "Numera in automatico" });
+      b.addEventListener("click", () => numeraInAutomatico("attacco"));
+      info.appendChild(b);
+    }
+  } else if (tipo === "wristband") {
     const numerati = schemi.filter((s) => s.chiamata).length;
     if (numerati) {
       info.textContent = `${numerati} ${numerati === 1 ? "schema" : "schemi"} con il numero di chiamata`;
@@ -393,7 +413,7 @@ $("#foglio-stampa").addEventListener("submit", (e) => {
     return;
   }
   // Si ricordano le scelte (non lo stile del singolo tipo: è in opzioniStampa.stili)
-  const { perInserto, lista, gruppiCallsheet, appunti, scoutPerPagina, capovolta, wristband, miniSchemi, ...daRicordare } = opz;
+  const { perInserto, lista, gruppiCallsheet, appunti, scoutPerPagina, capovolta, wristband, miniSchemi, stileFoglio, ...daRicordare } = opz;
   opzioniStampa = { ...daRicordare, scheda: schedaStampa.id, stili: opzioniStampa.stili || {} };
   scriviLocale("playbook.opzioni-stampa", opzioniStampa);
   chiudiFoglioStampa();

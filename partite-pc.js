@@ -68,14 +68,36 @@ const PartitePC = (() => {
     setTimeout(() => { velo.hidden = true; }, 200);
   }
 
+  const puoSegnare = () => typeof Playbook === "undefined" || ["proprietario", "modifica"].includes(Playbook.permesso(pb.id));
+
+  // «＋ Aggiungi dal foglio»: la partita scritta a mano (foglio-partita.js)
+  function aggiungiDalFoglio() {
+    const velo = finestra();
+    velo.querySelector(".quiz-titolo").textContent = `✍️ Partita dal foglio · ${pb.nome}`;
+    ImportaFoglio.apri(pb, velo.querySelector(".quiz-corpo"), (p) => {
+      velo.querySelector(".quiz-titolo").textContent = `📊 Partite · ${pb.nome}`;
+      if (p) scelta = p.id;
+      mostra();
+    });
+  }
+
   function mostra(errore = "") {
     const corpo = finestra().querySelector(".quiz-corpo");
     corpo.innerHTML = "";
     const lista = Partite.delPlaybook(pb.id);
     if (errore) corpo.appendChild(el("p", "quiz-errore", errore));
+    const barra = el("div", "partite-barra");
+    if (puoSegnare()) {
+      const b = el("button", "quiz-pieno", "＋ Aggiungi dal foglio");
+      b.type = "button";
+      b.addEventListener("click", aggiungiDalFoglio);
+      barra.appendChild(b);
+    }
+    barra.appendChild(el("span", "suggerimento", "Il foglio da compilare a mano si stampa da 🖨 Stampa → «Foglio partita»."));
+    corpo.appendChild(barra);
     if (!lista.length) {
       corpo.appendChild(el("p", "quiz-testo",
-        "Ancora nessuna partita. Le partite si segnano dal telefono, a bordo campo: apri il playbook nella versione per telefono → «Partita» → «▶︎ Nuova partita». Down, distanza e posizione si aggiornano da soli; qui vedrai il report di ogni partita e della stagione."));
+        "Ancora nessuna partita. Si segnano dal telefono, a bordo campo (playbook → «Partita» → «▶︎ Nuova partita»), oppure su carta col «Foglio partita» e poi qui con «＋ Aggiungi dal foglio». Down, distanza e posizione si calcolano da soli; qui vedrai il report di ogni partita e della stagione."));
       return;
     }
     if (scelta && !lista.some((p) => p.id === scelta)) scelta = null;
@@ -89,7 +111,7 @@ const PartitePC = (() => {
       scelte.appendChild(b);
     };
     pillola(`Stagione · ${lista.length} ${lista.length === 1 ? "partita" : "partite"}`, null);
-    for (const p of lista) pillola(`${titolo(p)} · ${dataBreve(p.data)}${p.chiusa ? "" : " · in corso"}`, p.id);
+    for (const p of lista) pillola(`${p.daFoglio ? "✍️ " : ""}${titolo(p)} · ${dataBreve(p.data)}${p.chiusa ? "" : " · in corso"}`, p.id);
     corpo.appendChild(scelte);
 
     const partite = scelta ? lista.filter((p) => p.id === scelta) : lista;
