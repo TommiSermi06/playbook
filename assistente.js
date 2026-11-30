@@ -38,14 +38,21 @@ const scriviMister = (cosa, valore) => scriviLocale(chiaveMister(cosa), valore);
    La camminata è resa con un dondolio e un saltello; verso sinistra
    l'omino si specchia (il logo no). */
 const POSE_MISTER = ["cammina", "fermo", "pensa", "saluta"];
+const IMMAGINI_MISTER = ["cammina-busto", "fermo", "pensa", "saluta"]; // quelle con la polo da ricolorare
 // Dove sta lo stemma del cappellino in ogni posa (frazioni della larghezza / altezza dell'immagine)
 const STEMMI_MISTER = {"cammina": {"cx": 0.5179, "cy": 0.0429, "rx": 0.0487, "ry": 0.0202}, "fermo": {"cx": 0.4913, "cy": 0.0369, "rx": 0.0607, "ry": 0.019}, "pensa": {"cx": 0.4286, "cy": 0.0369, "rx": 0.0556, "ry": 0.019}, "saluta": {"cx": 0.5269, "cy": 0.0333, "rx": 0.0448, "ry": 0.0179}};
 const COLORE_MISTER_PREDEFINITO = "#1F5E3B"; // senza logo: verde campo
 
+/* La camminata: l'immagine è divisa in pezzi (busto, fianchi, gamba dietro,
+   gamba davanti) e le gambe oscillano dall'anca in direzioni opposte (CSS). */
+const PEZZI_PASSO = ["fianchi", "dietro", "davanti"];
+
 function posaMister(posa) {
   const img = Mister.el && Mister.el.querySelector(".mister-img");
   if (!img) return;
-  const src = (Mister.immagini && Mister.immagini[posa]) || `img/mister-${posa}.webp`;
+  // camminando, l'immagine principale è il busto: le gambe stanno sotto, a parte
+  const chiave = posa === "cammina" ? "cammina-busto" : posa;
+  const src = (Mister.immagini && Mister.immagini[chiave]) || `img/mister-${chiave}.webp`;
   if (img.dataset.posa === posa && img.getAttribute("src") === src) return;
   img.dataset.posa = posa;
   img.src = src;
@@ -142,7 +149,7 @@ async function preparaSquadraMister() {
       return rgbInHsl(parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16));
     })();
     const immagini = {};
-    for (const posa of POSE_MISTER) immagini[posa] = await ricoloraMister(`img/mister-${posa}.webp`, colore);
+    for (const nome of IMMAGINI_MISTER) immagini[nome] = await ricoloraMister(`img/mister-${nome}.webp`, colore);
     Mister.immagini = immagini;
     Mister.logoPreparato = logo;
     const img = Mister.el && Mister.el.querySelector(".mister-logo");
@@ -166,7 +173,7 @@ function creaMister() {
   omino.id = "mister";
   omino.title = "Il Mister: clicca per parlargli";
   omino.setAttribute("aria-label", "Apri la chat con il Mister");
-  omino.innerHTML = `<span class="mister-specchio"><span class="mister-corpo"><img class="mister-img" src="img/mister-fermo.webp" alt="" draggable="false"><img class="mister-logo" alt="" hidden draggable="false"></span></span><span class="mister-ombra"></span><span class="mister-fumetto" id="mister-fumetto"></span>`;
+  omino.innerHTML = `<span class="mister-specchio"><span class="mister-corpo"><span class="mister-passo" aria-hidden="true">${PEZZI_PASSO.map((n) => `<img class="mister-pezzo pezzo-${n}" src="img/mister-cammina-${n}.webp" alt="" draggable="false">`).join("")}</span><img class="mister-img" src="img/mister-fermo.webp" alt="" draggable="false"><img class="mister-logo" alt="" hidden draggable="false"></span></span><span class="mister-ombra"></span><span class="mister-fumetto" id="mister-fumetto"></span>`;
   omino.addEventListener("click", () => (Mister.aperto ? chiudiChatMister() : apriChatMister()));
   omino.addEventListener("mouseenter", () => { Mister.fermoFino = Infinity; Mister.sopra = true; omino.classList.add("fermo"); fumetto("Chiedimi qualcosa!"); });
   omino.addEventListener("mouseleave", () => { Mister.sopra = false; if (!Mister.aperto) Mister.fermoFino = performance.now() + 800; });

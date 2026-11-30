@@ -3,6 +3,10 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.51 — il Mister cammina davvero
+
+- La posa della camminata è divisa in pezzi (busto, fianchi, gamba dietro, gamba davanti: `img/mister-cammina-*.webp`) e le gambe oscillano dall'anca in direzioni opposte, con il corpo che sale e scende a ogni passo; verso sinistra si specchia, il logo resta dritto
+
 ## Versione 0.50 — il Mister in 3D con i colori della squadra
 
 - Il Mister è un personaggio 3D (immagini in `img/`, fatte con Higgsfield) con quattro pose: cammina, fermo (respira), pensa (mentre risponde), saluta (passandoci sopra o aprendo la chat)

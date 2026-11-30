@@ -3362,3 +3362,26 @@ html[data-tema="chiaro"] .mister-ombra { background: rgba(0, 0, 0, 0.18); }
 .chat-mister { bottom: 128px; }
 .chat-mister-avatar { overflow: hidden; }
 .chat-mister-avatar img { height: 30px; width: auto; transform: translateY(5px); }
+
+/* Camminata vera: le gambe (pezzi a parte) oscillano dall'anca */
+.mister-img { position: relative; z-index: 1; }
+.mister-logo { z-index: 2; }
+.mister-passo { position: absolute; inset: 0; z-index: 0; display: none; }
+.mister[data-posa="cammina"] .mister-passo { display: block; }
+.mister-pezzo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.pezzo-dietro { transform-origin: 43.1% 62.4%; }
+.pezzo-davanti { transform-origin: 54.4% 62.4%; }
+.mister:not(.fermo)[data-posa="cammina"] .pezzo-dietro { animation: misterGambaDietro 0.9s linear infinite; }
+.mister:not(.fermo)[data-posa="cammina"] .pezzo-davanti { animation: misterGambaDavanti 0.9s linear infinite; }
+@keyframes misterGambaDietro {
+  0% { transform: rotate(0deg); } 12.5% { transform: rotate(14deg); } 25% { transform: rotate(20deg); } 37.5% { transform: rotate(14deg); }
+  50% { transform: rotate(0deg); } 62.5% { transform: rotate(-14deg); } 75% { transform: rotate(-20deg); } 87.5% { transform: rotate(-14deg); } 100% { transform: rotate(0deg); }
+}
+@keyframes misterGambaDavanti {
+  0% { transform: rotate(0deg); } 12.5% { transform: rotate(-14deg); } 25% { transform: rotate(-20deg); } 37.5% { transform: rotate(-14deg); }
+  50% { transform: rotate(0deg); } 62.5% { transform: rotate(14deg); } 75% { transform: rotate(20deg); } 87.5% { transform: rotate(14deg); } 100% { transform: rotate(0deg); }
+}
+/* il corpo sale e scende due volte per passo, senza più il dondolio esagerato */
+.mister:not(.fermo) .mister-corpo { animation: misterPasso2 0.45s ease-in-out infinite; }
+@keyframes misterPasso2 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.mister:not(.fermo) .mister-ombra { animation-duration: 0.45s; }
