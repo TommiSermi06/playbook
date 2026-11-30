@@ -1,0 +1,158 @@
+/* ==========================================================================
+   PARTITE: gara dal vivo (telefono, mobile/gara.js) e report (partite.js)
+   Usa i colori del tema (--sfondo-card, --accento…) di style.css / mobile.css.
+   ========================================================================== */
+
+/* ---------- Schermata «Partita»: le partite ---------- */
+.riga-gara { --rientro: 58px; }
+.riga-gara .icona-gara { flex: none; width: 30px; text-align: center; font-size: 20px; }
+.riga-gara.accento .riga-titolo { color: var(--accento); font-weight: 600; }
+
+/* ---------- La gara ---------- */
+.gara-testa { margin: 4px 16px 6px; display: flex; flex-direction: column; gap: 10px; }
+.gara-avversario { margin: 0; font-size: 13px; color: var(--testo-secondario); text-align: center; }
+.gara-situazione {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 100%; padding: 14px 12px 12px; border-radius: 16px;
+  background: var(--sfondo-card);
+}
+.gara-situazione strong { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+.gara-situazione span { font-size: 15px; color: var(--testo-secondario); }
+.gara-situazione.ferma strong { font-size: 28px; }
+
+/* Il campo in piccolo: le due end zone, la palla, la linea del primo down */
+.gara-striscia {
+  position: relative; height: 26px; border-radius: 7px; overflow: hidden;
+  background: var(--prato, #16211B);
+}
+.gara-striscia[hidden] { display: none; }
+.striscia-linea { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.14); }
+.striscia-linea.meta { background: rgba(255, 255, 255, 0.3); }
+.striscia-meta { position: absolute; top: 0; bottom: 0; width: 5%; }
+.striscia-meta.noi { left: 0; background: rgba(90, 200, 250, 0.35); }
+.striscia-meta.loro { right: 0; background: rgba(255, 159, 28, 0.4); }
+.striscia-primo { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #FFD60A; }
+.striscia-palla {
+  position: absolute; top: 50%; width: 16px; height: 10px; margin: -5px 0 0 -8px;
+  border-radius: 50%; background: var(--pallone, #B5652B); box-shadow: 0 0 0 2px #fff;
+  transition: left 0.4s var(--curva, ease);
+}
+
+.gara-comandi { display: flex; gap: 8px; }
+.gara-comandi[hidden], #btn-gara-drive[hidden] { display: none; }
+.gara-comandi .btn-secondario-m { flex: 1; }
+.gara-salvataggio { margin: 0; font-size: 12px; text-align: center; color: var(--testo-secondario); }
+.gara-fondo { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 18px 16px calc(30px + env(safe-area-inset-bottom)); }
+.gara-fondo .btn-pieno { margin-bottom: 6px; }
+#btn-gara-annulla[hidden] { display: none; }
+
+.badge-riuscita {
+  flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15;
+  padding: 3px 8px; border-radius: 9px; font-size: 15px;
+}
+.badge-riuscita small { font-size: 11px; color: var(--testo-secondario); }
+.badge-riuscita.alto { background: rgba(52, 199, 89, 0.16); color: #2FB350; }
+.badge-riuscita.medio { background: var(--accento-tenue); color: var(--accento); }
+.badge-riuscita.basso { background: rgba(255, 69, 58, 0.14); color: var(--rosso); }
+
+.riga-azione-gara { --rientro: 92px; }
+.riga-azione-gara.di-servizio { opacity: 0.75; }
+.riga-azione-gara:disabled { opacity: 0.75; }
+.sit-azione {
+  flex: none; min-width: 64px; padding: 4px 6px; border-radius: 8px; text-align: center;
+  font-size: 13px; font-weight: 700; background: var(--sfondo-grigio);
+}
+.sit-azione.ok { background: rgba(52, 199, 89, 0.18); color: #2FB350; }
+.sit-azione.no { background: rgba(255, 69, 58, 0.14); color: var(--rosso); }
+.sit-azione.vuota { background: none; color: var(--testo-secondario); }
+.riga-altre { justify-content: center; color: var(--accento); font-size: 15px; }
+
+/* ---------- Foglio dell'azione: yarde, esito, giocatore ---------- */
+.gioco-situazione { margin: 0 16px; text-align: center; font-size: 15px; color: var(--testo-secondario); }
+.gioco-yarde { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 6px; }
+.gioco-yarde-num { font-size: 56px; font-weight: 800; letter-spacing: -0.02em; color: #2FB350; min-width: 1.5ch; text-align: center; }
+.gioco-yarde-num.negativo { color: var(--rosso); }
+.gioco-yarde-num.spento { color: var(--testo-secondario); opacity: 0.5; }
+.gioco-yarde-yd { font-size: 17px; color: var(--testo-secondario); }
+.gioco-dopo { margin: 0 16px 10px; min-height: 1.3em; text-align: center; font-size: 15px; font-weight: 600; }
+.tastierino { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 16px; }
+.tasto {
+  min-height: 52px; border-radius: 12px; background: var(--sfondo-card);
+  font-size: 24px; font-weight: 500; color: var(--testo);
+}
+.tasto.servizio { font-size: 18px; color: var(--testo-secondario); }
+.tasto:active { background: var(--sfondo-grigio); }
+.pillole.esiti .pillola { min-height: 38px; font-size: 15px; }
+.pillola.tratteggiata { background: none; border: 1.5px dashed var(--separatore); color: var(--testo-secondario); }
+.gioco-fondo { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 10px 16px 0; }
+.gioco-fondo [hidden] { display: none; }
+
+/* ==========================================================================
+   REPORT (telefono e computer)
+   ========================================================================== */
+.report { margin: 0 16px; }
+.report-vuoto { margin: 30px 0; text-align: center; color: var(--testo-secondario); }
+.report-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.report-tessera {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 4px; border-radius: 12px; background: var(--sfondo-card); text-align: center;
+}
+.report-tessera strong { font-size: 22px; font-weight: 800; line-height: 1.1; }
+.report-tessera span { font-size: 11.5px; color: var(--testo-secondario); }
+.report-tessera.alto strong { color: #2FB350; }
+.report-tessera.medio strong { color: var(--accento); }
+.report-tessera.basso strong { color: var(--rosso); }
+.report-nota { margin: 8px 2px 0; font-size: 12px; color: var(--testo-secondario); }
+.report-titolo {
+  margin: 22px 2px 8px; font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em; color: var(--testo-secondario);
+}
+
+.report-downs { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--sfondo-card); }
+.report-down { display: grid; grid-template-columns: 64px 1fr 30px; align-items: center; gap: 10px; font-size: 14px; }
+.report-divisa { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: var(--sfondo-grigio); }
+.report-divisa span { display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; color: #0F1412; overflow: hidden; white-space: nowrap; }
+.report-divisa .corsa, .pallino.corsa { background: #4CD98A; }
+.report-divisa .passaggio, .pallino.passaggio { background: #5AC8FA; }
+.report-n { font-size: 12.5px; color: var(--testo-secondario); text-align: right; white-space: nowrap; }
+.report-legenda { margin: 2px 0 0; font-size: 12.5px; color: var(--testo-secondario); }
+.pallino { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 5px 0 10px; }
+.pallino:first-child { margin-left: 0; }
+
+.report-lista { border-radius: 12px; background: var(--sfondo-card); overflow: hidden; }
+.report-riga { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "testi voto" "testi n"; gap: 2px 10px; padding: 10px 12px; align-items: center; }
+.report-riga + .report-riga { border-top: 0.5px solid var(--separatore); }
+.report-testi { grid-area: testi; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.report-testi strong { font-size: 15px; }
+.report-testi span { font-size: 12.5px; color: var(--testo-secondario); }
+.report-riga .report-voto { grid-area: voto; justify-self: end; }
+.report-riga .report-n { grid-area: n; }
+.report-voto { display: inline-block; padding: 2px 8px; border-radius: 20px; font-weight: 700; font-size: 13.5px; background: var(--sfondo-grigio); }
+.report-voto.alto { background: rgba(52, 199, 89, 0.18); color: #2FB350; }
+.report-voto.medio { background: var(--accento-tenue); color: var(--accento); }
+.report-voto.basso { background: rgba(255, 69, 58, 0.16); color: var(--rosso); }
+
+.report-tabella-box { border-radius: 12px; background: var(--sfondo-card); overflow-x: auto; }
+.report-tabella { width: 100%; border-collapse: collapse; font-size: 14px; }
+.report-tabella th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--testo-secondario); padding: 9px 10px 6px; white-space: nowrap; }
+.report-tabella td { padding: 8px 10px; border-top: 0.5px solid var(--separatore); vertical-align: middle; }
+.report-tabella td:not(:first-child), .report-tabella th:not(:first-child) { text-align: right; white-space: nowrap; }
+.report-tabella td:first-child strong { display: block; font-weight: 600; }
+.report-tabella td small { display: block; font-size: 12px; color: var(--testo-secondario); }
+
+@media (max-width: 380px) {
+  .report-kpi { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- Computer: finestra «Partite e statistiche» ---------- */
+.quiz-foglio.largo { width: min(860px, 100%); }
+.partite-scelte { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.partite-pillola {
+  padding: 7px 12px; border-radius: 18px; border: 0; cursor: pointer;
+  font: inherit; font-size: 13.5px; font-weight: 600; color: var(--testo); background: var(--sfondo-grigio);
+}
+.partite-pillola.attiva { background: var(--accento); color: var(--testo-su-accento); }
+.report.report-pc { margin: 0; }
+.report-pc .report-kpi { grid-template-columns: repeat(8, 1fr); }
+.report-pc .report-tessera, .report-pc .report-downs, .report-pc .report-lista, .report-pc .report-tabella-box { background: var(--sfondo-grigio); }
+@media (max-width: 760px) { .report-pc .report-kpi { grid-template-columns: repeat(4, 1fr); } }

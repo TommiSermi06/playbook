@@ -388,6 +388,27 @@ const Cloud = {
     if (error) throw new Error(traduciErrore(error));
   },
 
+  /* ---------------- Partite (supabase/partite.sql) ---------------- */
+
+  async partite(idPlaybook) {
+    const { data, error } = await this.client.from("partite").select("dati").eq("playbook", idPlaybook);
+    if (error) throw new Error(traduciErrore(error));
+    return (data || []).map((r) => r.dati);
+  },
+
+  // utente = il proprietario del playbook (anche quando segna un co-allenatore)
+  async salvaPartite(lista) {
+    if (!lista.length) return;
+    const righe = lista.map((p) => ({ id: p.id, utente: p.utente, playbook: p.playbook, dati: p, modificato: new Date(p.aggiornata || Date.now()).toISOString() }));
+    const { error } = await this.client.from("partite").upsert(righe);
+    if (error) throw new Error(traduciErrore(error));
+  },
+
+  async eliminaPartita(id) {
+    const { error } = await this.client.from("partite").delete().eq("id", id);
+    if (error) throw new Error(traduciErrore(error));
+  },
+
   async eliminaSchema(id) {
     const { error } = await this.client.from("schemi").delete().eq("id", id);
     if (error) throw new Error(traduciErrore(error));
@@ -425,6 +446,8 @@ function traduciErrore(errore) {
   if (/not authorized|not allowed to send/i.test(m))
     return "Supabase per ora manda mail solo agli indirizzi del tuo team: serve collegare un servizio mail (gratuito).";
   if (/collaboratori_pkey/i.test(m)) return "Questa email è già stata invitata.";
+  if (/relation .*partite|public\.partite|table .*partite/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))
+    return "Manca un passaggio su Supabase: esegui lo script «partite.sql» nell'SQL Editor.";
   if (/quiz_risultati|salva_quiz/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))
     return "Manca un passaggio su Supabase: esegui lo script «quiz.sql» nell'SQL Editor.";
   if (/condivisioni|playbook_condiviso/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))

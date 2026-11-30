@@ -200,6 +200,7 @@ function indietro() {
   const ora = pila[pila.length - 1];
   if (ora === "schermata-playbook") { mostraFiltri(); mostraElenco(); }
   if (ora === "schermata-schema") aggiornaSchemaDopoModifica();
+  if (typeof dopoIndietroGara === "function") dopoIndietroGara(ora);
 }
 
 // Dopo l'editor: lo schema mostrato prende la versione appena salvata
@@ -621,6 +622,7 @@ $("#scelta-lato-partita").querySelectorAll("button").forEach((b) => b.addEventLi
 }));
 
 function mostraPartita() {
+  if (typeof mostraPartiteGara === "function") mostraPartiteGara(); // partite in gara (gara.js)
   const box = $("#lista-partita");
   box.innerHTML = "";
   const schemi = schemiDi(Stato.pb).filter((s) => s.lato === Stato.latoPartita);

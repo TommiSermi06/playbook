@@ -317,6 +317,7 @@ function apriMenuScheda(bottone, pb) {
   const voci = pb.proprietario ? [
     ["Apri", () => apriPlaybook(pb.id)],
     ["Duplica (una copia tutta mia)", () => duplicaPlaybook(pb)],
+    ["Partite e statistiche…", () => PartitePC.apri(pb)],
     ["Quiz dei giocatori…", () => apriQuiz(pb)],
     ["Esporta (copia di sicurezza)", () => esportaPlaybook(pb)],
     ["Lascia il playbook…", () => lasciaPlaybook(pb), "distruttiva"],
@@ -324,6 +325,7 @@ function apriMenuScheda(bottone, pb) {
     ["Apri", () => apriPlaybook(pb.id)],
     ["Rinomina…", () => apriFoglioPlaybook(pb)],
     ["Condividi e co-allenatori…", () => apriFoglioCondividi(pb)],
+    ["Partite e statistiche…", () => PartitePC.apri(pb)],
     ["Quiz dei giocatori…", () => apriQuiz(pb)],
     ["Duplica", () => duplicaPlaybook(pb)],
     ["Rinomina un ruolo…", () => apriRinominaRuolo(pb)],

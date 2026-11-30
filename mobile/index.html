@@ -20,6 +20,7 @@
   </script>
   <link rel="stylesheet" href="mobile.css?v=m15">
   <link rel="stylesheet" href="../quiz.css?v=m1">
+  <link rel="stylesheet" href="../partite.css?v=m1">
 </head>
 <body>
   <!-- Schermata d'avvio, mentre controlliamo l'accesso -->
@@ -188,7 +189,11 @@
       <span class="barra-dx"></span>
     </header>
     <h1 class="titolo-grande">Partita</h1>
-    <p class="sottotitolo-grande">Le chiamate divise per situazione</p>
+    <p class="sottotitolo-grande">Segna le azioni in gara e guarda cosa funziona</p>
+    <div id="zona-partite">
+      <div class="gruppo" id="gruppo-partite"></div>
+      <p class="titolo-sezione">Call sheet · le chiamate per situazione</p>
+    </div>
     <div class="segmentato" id="scelta-lato-partita">
       <button data-valore="attacco">Attacco</button>
       <button data-valore="difesa">Difesa</button>
@@ -197,6 +202,60 @@
     <div id="lista-partita"></div>
     <p class="vuoto" id="partita-vuota" hidden>Nessuno schema ha ancora una situazione.<br>Sceglile dal pannello «Partita» sul computer, o da «Modifica» in uno schema.</p>
   </section>
+
+  <!-- ================= 6. GARA DAL VIVO (gara.js) ================= -->
+  <section class="schermata fuori" id="schermata-gara" hidden>
+    <header class="barra">
+      <span class="barra-sx">
+        <button class="btn-barra toccabile" data-indietro></button>
+      </span>
+      <span class="barra-titolo" id="gara-barra-titolo">Partita</span>
+      <span class="barra-dx">
+        <button class="btn-barra grassetto toccabile" id="btn-gara-report">Report</button>
+      </span>
+    </header>
+    <div class="gara-testa">
+      <p class="gara-avversario" id="gara-avversario"></p>
+      <button class="gara-situazione toccabile" id="gara-situazione" type="button">
+        <strong id="gara-down"></strong>
+        <span id="gara-posizione"></span>
+      </button>
+      <div class="gara-striscia" id="gara-striscia" aria-hidden="true"></div>
+      <div class="gara-comandi" id="gara-comandi">
+        <button class="btn-secondario-m toccabile" id="btn-gara-calcio" type="button">🦶 Punt / Field goal</button>
+      </div>
+      <button class="btn-pieno" id="btn-gara-drive" type="button">▶︎ Inizia un drive</button>
+      <p class="gara-salvataggio" id="gara-salvataggio"></p>
+    </div>
+    <div id="gara-consigli"></div>
+    <label class="cerca">
+      <svg width="16" height="16" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <input id="gara-cerca" type="search" placeholder="Cerca lo schema chiamato (numero o nome)" autocomplete="off">
+    </label>
+    <div id="gara-chiamate"></div>
+    <p class="titolo-sezione" id="titolo-gara-azioni">Azioni</p>
+    <div class="gruppo" id="gara-azioni"></div>
+    <div class="gara-fondo">
+      <button class="btn-testo" id="btn-gara-annulla" type="button">↶ Annulla l'ultima azione</button>
+      <button class="btn-testo" id="btn-gara-fine" type="button">Fine partita</button>
+    </div>
+  </section>
+
+  <!-- ================= 7. REPORT DELLE PARTITE ================= -->
+  <section class="schermata fuori" id="schermata-report" hidden>
+    <header class="barra">
+      <span class="barra-sx">
+        <button class="btn-barra toccabile" data-indietro></button>
+      </span>
+      <span class="barra-titolo" id="report-barra-titolo">Report</span>
+      <span class="barra-dx"></span>
+    </header>
+    <h1 class="titolo-grande" id="report-titolo"></h1>
+    <p class="sottotitolo-grande" id="report-sotto"></p>
+    <div class="report" id="report-corpo"></div>
+    <div class="gara-fondo" id="report-azioni"></div>
+  </section>
+
 
   <!-- ================= 6. EDITOR: disegnare con il dito ================= -->
   <section class="schermata fuori editor" id="schermata-editor" hidden>
@@ -314,6 +373,75 @@
     <div class="gruppo"><textarea class="area-note" id="mod-note" placeholder="Chiamata, letture, compiti per ruolo…"></textarea></div>
   </div>
 
+  <!-- Gara: nuova partita, azione, drive, situazione, calcio (gara.js) -->
+  <div class="foglio" id="foglio-nuova-partita" hidden>
+    <div class="maniglia-foglio"></div>
+    <div class="foglio-testa">
+      <button class="btn-barra toccabile" data-chiudi-foglio style="justify-self: start">Annulla</button>
+      <strong>Nuova partita</strong>
+      <button class="btn-barra toccabile" id="btn-crea-partita">Inizia</button>
+    </div>
+    <div class="gruppo">
+      <div class="campo-riga"><label for="np-avversario">Avversario</label><input id="np-avversario" type="text" maxlength="60" placeholder="es. Rhinos" autocomplete="off"></div>
+      <div class="campo-riga"><label for="np-data">Data</label><input id="np-data" type="date"></div>
+    </div>
+  </div>
+
+  <div class="foglio foglio-gioco" id="foglio-gioco" hidden>
+    <div class="maniglia-foglio"></div>
+    <div class="foglio-testa">
+      <button class="btn-barra toccabile" data-chiudi-foglio style="justify-self: start">Annulla</button>
+      <strong id="gioco-titolo">Schema</strong>
+      <button class="btn-barra toccabile" id="btn-gioco-segna">Segna</button>
+    </div>
+    <p class="gioco-situazione" id="gioco-situazione"></p>
+    <div class="gioco-yarde">
+      <span class="gioco-yarde-num" id="gioco-yarde">0</span><span class="gioco-yarde-yd">yarde</span>
+    </div>
+    <p class="gioco-dopo" id="gioco-dopo"></p>
+    <div class="tastierino" id="gioco-tastierino"></div>
+    <p class="titolo-sezione">Esito</p>
+    <div class="pillole esiti" id="gioco-esiti"></div>
+    <p class="titolo-sezione">Giocatore (chi ha portato o ricevuto palla)</p>
+    <div class="pillole" id="gioco-giocatori"></div>
+    <div class="gioco-fondo">
+      <button class="btn-pieno" id="btn-gioco-segna-giu" type="button">Segna</button>
+      <button class="btn-testo rosso" id="btn-gioco-elimina" type="button" hidden>Elimina questa azione</button>
+    </div>
+  </div>
+
+  <div class="foglio" id="foglio-drive" hidden>
+    <div class="maniglia-foglio"></div>
+    <div class="foglio-testa">
+      <button class="btn-barra toccabile" data-chiudi-foglio style="justify-self: start">Annulla</button>
+      <strong id="drive-titolo">Inizia un drive</strong>
+      <button class="btn-barra toccabile" id="btn-drive-ok">Fatto</button>
+    </div>
+    <div class="drive-giu" id="drive-giu" hidden>
+      <p class="titolo-sezione">Down</p>
+      <div class="segmentato" id="drive-down">
+        <button data-valore="1">1°</button><button data-valore="2">2°</button><button data-valore="3">3°</button><button data-valore="4">4°</button>
+      </div>
+      <div class="gruppo" style="margin-top: 12px">
+        <div class="campo-riga"><label for="drive-distanza">Yarde da fare</label><input class="campo-numero" id="drive-distanza" type="number" inputmode="numeric" min="1" max="99"></div>
+      </div>
+    </div>
+    <p class="titolo-sezione">Dove è la palla</p>
+    <div class="segmentato" id="drive-meta">
+      <button data-valore="propria">Nostra metà</button><button data-valore="loro">Loro metà</button>
+    </div>
+    <div class="gruppo" style="margin-top: 12px">
+      <div class="campo-riga"><label for="drive-yl">Linea delle yarde</label><input class="campo-numero" id="drive-yl" type="number" inputmode="numeric" min="1" max="50"></div>
+    </div>
+    <div class="pillole" id="drive-veloci"></div>
+  </div>
+
+  <div class="foglio" id="foglio-calcio" hidden>
+    <div class="maniglia-foglio"></div>
+    <div class="foglio-testa"><span></span><strong>Fine del drive</strong><button class="btn-barra toccabile" data-chiudi-foglio>Annulla</button></div>
+    <div class="gruppo" id="calcio-scelte"></div>
+  </div>
+
   <div class="foglio" id="foglio-account" hidden>
     <div class="maniglia-foglio"></div>
     <div class="foglio-testa">
@@ -361,11 +489,13 @@
   <script src="../tracce.js?v=m14"></script>
   <script src="../animazione.js?v=m14"></script>
   <script src="../speciali.js?v=m15"></script>
-  <script src="../cloud.js?v=m2"></script>
+  <script src="../cloud.js?v=m3"></script>
   <script src="../quiz.js?v=m1"></script>
+  <script src="../partite.js?v=m1"></script>
   <!-- ...e la logica tutta nuova per il telefono -->
-  <script src="mobile.js?v=m16"></script>
+  <script src="mobile.js?v=m17"></script>
   <script src="editor.js?v=m14"></script>
+  <script src="gara.js?v=m1"></script>
   <script src="proposte.js?v=m3"></script>
   <script>
     // Il pulsante "indietro" con la freccia iOS

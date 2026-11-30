@@ -3,6 +3,16 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.53 — modalità partita: le azioni segnate in gara
+
+- Telefono → playbook → «Partita» → «▶︎ Nuova partita» (avversario, data). Poi «Inizia un drive» da dove parte la palla (propria 20/25/30/35, metà campo… o a mano) (`mobile/gara.js`)
+- In alto la situazione grande (2° & 7 · propria 32 · drive 3) e una striscia del campo con la palla e la linea del primo down. Down, distanza e posizione si aggiornano da soli, come la catena degli arbitri: primo down, «& goal», touchdown, palla persa, persa sui down, safety (`partite.js`)
+- Si tocca lo schema chiamato: «⭐ Funzionano in questa situazione» (gli schemi riusciti almeno metà delle volte in stagione, con «3/4 · 6,5 yd»), il call sheet della situazione con i migliori in cima, tutti gli altri, oppure la ricerca per numero o nome
+- Foglio dell'azione: yarde con un tastierino grande (+/−), esito (Corsa, Completo, Incompleto, Sack, Intercetto, Fumble perso, Penalità) e giocatore che ha portato o ricevuto palla (i #numeri delle pedine, o un altro numero). Mostra prima di segnare cosa succede («Primo down! → 1° & 10 loro 45»)
+- Punt / Field goal (segnato o sbagliato) chiudono il drive; un tocco sulla situazione la corregge a mano; «Annulla l'ultima azione»; ogni azione si può correggere o eliminare e la partita si ricalcola da sola
+- Funziona senza rete: tutto si salva subito sul telefono e va online appena c'è segnale («☁︎ Salvato online» / «📴 Salvato sul telefono»). Online: `supabase/partite.sql` (le segnano il proprietario e lo staff con «modifica», le legge tutto lo staff, le elimina il proprietario)
+- Report di una partita o della stagione (telefono, e computer dal menu ⋯ «Partite e statistiche…»): riuscita, yarde a gioco, primi down, TD, palle perse, big play; corsa/passaggio per down; riuscita per situazione con gli schemi migliori; tabella degli schemi, delle formazioni e dei giocatori; i drive della partita. Riuscita = al 1° down almeno il 40% della distanza, al 2° il 60%, al 3°/4° il primo down (le penalità non contano)
+
 ## Versione 0.52 — quiz del playbook per i giocatori
 
 - I giocatori, dal link condiviso (telefono: riga «🎯 Quiz del playbook»; computer: pulsante 🎯), rispondono a 10 domande create da sole dagli schemi (`quiz.js`, `quiz.css`): «Come si chiama questo schema?» (scelta fra 4 nomi, prima quelli della stessa formazione) e «In «Mesh», che cosa fa X?» (la sua traccia è nascosta e compare dopo la risposta). Si sceglie Misto, solo nomi degli schemi o solo route
@@ -364,5 +374,7 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `supabase/setup.sql` — tabelle e regole di sicurezza
 - `quiz.js`, `quiz.css` — quiz del playbook per i giocatori e risultati per lo staff (computer e telefono)
 - `supabase/quiz.sql` — risultati del quiz (da lanciare una volta nell'SQL Editor)
+- `partite.js`, `partite.css` — partite segnate in gara: catena down/distanza, statistiche, consigli, report; `mobile/gara.js` la gara dal telefono; `partite-pc.js` il report sul computer
+- `supabase/partite.sql` — partite online (da lanciare una volta nell'SQL Editor)
 - `lib/` — librerie Supabase e pdf.js (incluse, senza CDN)
 - `app.js` — disegno del campo, trascinamento, schermate
