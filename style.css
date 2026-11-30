@@ -3233,3 +3233,97 @@ body.blocco-modifiche #btn-libreria { display: none; }
 }
 .carta-libreria.scelta .spunta-libreria { background: var(--accento); border-color: var(--accento); color: var(--testo-su-accento); }
 .libreria-vuota { grid-column: 1 / -1; text-align: center; color: var(--testo-secondario); }
+
+/* ==========================================================================
+   IL MISTER: assistente in anteprima (assistente.js)
+   ========================================================================== */
+.btn-mister {
+  margin-left: 6px; padding: 2px 6px; border-radius: 7px; font-size: 13px; line-height: 1.2;
+  opacity: 0.55; filter: grayscale(1); transition: opacity 0.15s, filter 0.15s, background 0.15s;
+}
+.btn-mister:hover { opacity: 1; background: var(--sfondo-hover); }
+.btn-mister.attivo { opacity: 1; filter: none; background: var(--accento-tenue); }
+
+.mister {
+  position: fixed; left: 0; bottom: 4px; z-index: 8; width: 52px; height: 70px; padding: 0;
+  cursor: pointer; background: none; border: 0; will-change: transform;
+}
+.mister[hidden], .mister.nascosto { display: none; }
+.mister svg { display: block; overflow: visible; transition: transform 0.2s var(--curva); }
+.mister.verso-sinistra svg { transform: scaleX(-1); }
+.mister:hover svg { transform: translateY(-3px); }
+.mister.verso-sinistra:hover svg { transform: scaleX(-1) translateY(-3px); }
+.mister .m-ombra { fill: rgba(0, 0, 0, 0.35); }
+.mister .m-gamba path { stroke: #2B3A33; stroke-width: 4; stroke-linecap: round; fill: none; }
+.mister .m-gamba .m-scarpa { stroke: #111; stroke-width: 4.5; }
+.mister .m-corpo { fill: var(--accento); }
+.mister .m-colletto { stroke: rgba(0, 0, 0, 0.35); stroke-width: 1.6; fill: none; stroke-linecap: round; }
+.mister .m-braccio { stroke: #F1C9A5; stroke-width: 4; stroke-linecap: round; fill: none; }
+.mister .m-lavagna { fill: #F7F7F2; stroke: #6B4A2B; stroke-width: 1.6; }
+.mister .m-segno { stroke: #1679C2; stroke-width: 1.1; stroke-linecap: round; }
+.mister .m-viso { fill: #F1C9A5; }
+.mister .m-cappello, .mister .m-visiera { fill: #1B2B24; }
+.mister .m-occhio { fill: #1B1B1B; }
+.mister .m-bocca { stroke: #8A4A3A; stroke-width: 1; fill: none; stroke-linecap: round; }
+.mister .m-fischietto { stroke: #C9A100; stroke-width: 1.2; fill: none; }
+html[data-tema="chiaro"] .mister .m-ombra { fill: rgba(0, 0, 0, 0.18); }
+
+/* Camminata: le gambe vanno avanti e indietro, il corpo dondola */
+.mister .m-gamba { transform-box: fill-box; transform-origin: top center; }
+.mister:not(.fermo) .m-gamba-avanti { animation: misterGamba 0.6s ease-in-out infinite; }
+.mister:not(.fermo) .m-gamba-dietro { animation: misterGamba 0.6s ease-in-out infinite; animation-delay: -0.3s; }
+.mister:not(.fermo) .m-testa, .mister:not(.fermo) .m-corpo { animation: misterDondola 0.3s ease-in-out infinite alternate; }
+@keyframes misterDondola { from { transform: translateY(0); } to { transform: translateY(-1.2px); } }
+@keyframes misterGamba { 0% { transform: rotate(-22deg); } 50% { transform: rotate(22deg); } 100% { transform: rotate(-22deg); } }
+/* Da fermo si guarda intorno; mentre "pensa" la testa si inclina */
+.mister .m-testa { transform-box: fill-box; transform-origin: bottom center; }
+.mister.fermo .m-testa { animation: misterGuarda 3.2s ease-in-out infinite; }
+.mister.pensa .m-testa { animation: misterPensa 0.45s ease-in-out infinite alternate; }
+@keyframes misterGuarda { 0%, 40%, 100% { transform: rotate(0); } 55%, 70% { transform: rotate(-9deg); } 80% { transform: rotate(5deg); } }
+@keyframes misterPensa { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .mister * { animation: none !important; } }
+
+.mister-fumetto {
+  position: absolute; bottom: 74px; left: 50%; width: max-content; max-width: 200px; padding: 6px 10px;
+  border-radius: 12px; background: var(--sfondo-card); color: var(--testo); box-shadow: var(--ombra-dialogo);
+  font-size: 12px; font-weight: 600; text-align: center; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 6px); transition: opacity 0.2s, transform 0.2s var(--curva);
+}
+.mister-fumetto::after {
+  content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px;
+  border: 6px solid transparent; border-top-color: var(--sfondo-card);
+}
+.mister-fumetto.visibile { opacity: 1; transform: translate(-50%, 0); }
+
+/* La chat sopra l'omino */
+.chat-mister {
+  position: fixed; bottom: 84px; left: 10px; z-index: 10; width: min(380px, calc(100vw - 20px));
+  height: min(480px, calc(100vh - 120px)); display: flex; flex-direction: column;
+  border-radius: 16px; background: var(--sfondo-card); border: 1px solid var(--separatore); box-shadow: var(--ombra-dialogo);
+  opacity: 0; transform: translateY(10px) scale(0.98); transform-origin: bottom center;
+  transition: opacity 0.18s, transform 0.18s var(--curva);
+}
+.chat-mister.visibile { opacity: 1; transform: none; }
+.chat-mister[hidden] { display: none; }
+.chat-mister-testa { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--separatore); }
+.chat-mister-avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--accento-tenue); font-size: 17px; }
+.chat-mister-titoli { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.chat-mister-titoli strong { font-size: 14px; color: var(--testo); }
+.chat-mister-titoli span { font-size: 11px; color: var(--testo-secondario); }
+.chat-mister-btn { width: 28px; height: 28px; border-radius: 8px; font-size: 14px; color: var(--testo-secondario); }
+.chat-mister-btn:hover { background: var(--sfondo-hover); color: var(--testo); }
+.chat-mister-messaggi { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.bolla-mister { max-width: 85%; padding: 8px 11px; border-radius: 14px; font-size: 13px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+.bolla-mister.da-mister { align-self: flex-start; background: var(--sfondo-grigio); color: var(--testo); border-bottom-left-radius: 4px; }
+.bolla-mister.da-coach { align-self: flex-end; background: var(--accento); color: var(--testo-su-accento); border-bottom-right-radius: 4px; }
+.chat-mister-proposte { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 12px 8px; }
+.proposta-mister { padding: 4px 9px; border-radius: 12px; font-size: 11.5px; background: var(--sfondo-grigio); color: var(--testo-secondario); }
+.proposta-mister:hover { background: var(--accento-tenue); color: var(--accento); }
+.chat-mister-scrivi { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--separatore); }
+.chat-mister-scrivi textarea {
+  flex: 1; resize: none; min-height: 36px; max-height: 110px; padding: 8px 10px; border-radius: 10px; border: 0; outline: none;
+  background: var(--sfondo-grigio); color: var(--testo); font: inherit; font-size: 13px; line-height: 1.35;
+}
+.chat-mister-scrivi textarea:focus { box-shadow: 0 0 0 2px var(--accento-tenue); }
+.chat-mister-invia { width: 36px; height: 36px; border-radius: 50%; background: var(--accento); color: var(--testo-su-accento); font-size: 15px; }
+.mister .m-bottone { fill: var(--accento); }

@@ -3,6 +3,12 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.48 — il Mister (assistente in anteprima, senza intelligenza artificiale)
+
+- Un piccolo allenatore cammina in fondo allo schermo, si ferma, si guarda intorno; un clic apre la chat (`assistente.js`). Si accende con 🧢 in fondo alla barra laterale o nella pagina dei playbook: di base è spento
+- Disegna le route su richiesta sullo schema aperto: «a X metti una post», «invece della slant mettici una corner», «W e Z slant», «togli la traccia a Y» (riconosce sigle, #numeri e nomi), con un commento sulla route; Ctrl+Z (anche dalla chat vuota) annulla
+- Taccuino delle idee («idea: …», 📝) e conversazione ricordati su questo computer, per account: saranno la sua memoria quando avrà il cervello (intelligenza artificiale a pagamento, da decidere)
+
 ## Versione 0.46 — libreria di formazioni e schemi pronti
 
 - Pulsante 📚 accanto a «+»: una libreria con 15 schemi d'attacco (Four Verticals, Mesh, Smash, Slant-Flat, Curl-Flat, Stick, Dagger, Y-Cross, Inside Zone, Outside Zone, Power, Bubble screen, RB screen, PA Boot, RPO Zone-Glance), 7 difese (Cover 0 blitz, Cover 1, Cover 2, Tampa 2, Cover 3, Cover 4, Fire zone) e 9 formazioni (`libreria.js`)
