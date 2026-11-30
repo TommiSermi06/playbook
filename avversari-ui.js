@@ -107,6 +107,7 @@ function caricaAvversari(chiave) {
   }));
   schemaCorrente.avversariNascosti = false;
   Avversari.sel = null;
+  for (const g of schemaCorrente.giocatori) delete g.uomo; // avversari nuovi: le vecchie marcature non valgono più
   ridisegna();
   salvaTraPoco();
   mostraAvviso(`${lato === "speciali" ? "Squadra avversaria caricata" : lato === "difesa" ? "Difesa avversaria caricata" : "Attacco avversario caricato"}: trascina le pedine dove vuoi`, annulla);
@@ -117,6 +118,7 @@ function togliAvversari() {
   ricordaStato();
   schemaCorrente.avversari = [];
   Avversari.sel = null;
+  for (const g of schemaCorrente.giocatori) delete g.uomo;
   ridisegna();
   salvaTraPoco();
   mostraAvviso("Avversari tolti", annulla);
@@ -129,6 +131,7 @@ function togliAvversarioScelto() {
   ricordaStato();
   schemaCorrente.avversari = lista.filter((x) => x.id !== g.id);
   Avversari.sel = null;
+  for (const d of schemaCorrente.giocatori) if (d.uomo === g.id) delete d.uomo;
   ridisegna();
   salvaTraPoco();
   mostraAvviso(`${g.etichetta} avversario tolto`, annulla);
@@ -214,7 +217,51 @@ function muoviAvversario(t, p, agganciaMezza) {
 
 function fineTrascinamentoAvversario(t) {
   if (t.mosso) { ricordaStato(t.prima); salvaTraPoco(); }
-  ridisegna();
+  ridisegna(); // ridisegna anche il pannello: Ruolo e Numero della pedina scelta
+}
+
+/* ---------- Pannello della pedina avversaria scelta: ruolo e #numero ---------- */
+function mostraInfoAvversario(box) {
+  const g = (schemaCorrente.avversari || []).find((x) => x.id === Avversari.sel);
+  if (!g) return false;
+  const lato = latoAvversario(schemaCorrente);
+  const bloccato = schemaBloccato();
+  box.innerHTML = `
+    <p class="selezione-titolo"><strong>Avversario in trasparenza</strong>
+      <span>${lato === "attacco" ? "Attacco" : lato === "difesa" ? "Difesa" : "Squadra"} avversari${lato === "speciali" ? "a" : "o"}</span></p>
+    <label class="riga-campo">
+      <span>Ruolo</span>
+      <input id="etichetta-avversario" type="text" maxlength="3" autocomplete="off" ${bloccato ? "disabled" : ""}>
+    </label>
+    <label class="riga-campo">
+      <span>Numero</span>
+      <span class="campo-numero"><span>#</span><input id="numero-avversario" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="—" ${bloccato ? "disabled" : ""}></span>
+    </label>
+    <p class="testo-secondario selezione-aiuto">Con il numero, dentro la pedina compare #numero al posto del ruolo. Maiusc + clic per sceglierne più di una.</p>
+    <div class="azioni-selezione">
+      <button type="button" class="btn-mini distruttiva" id="togli-avversario" ${bloccato ? "disabled" : ""}>Togli dal campo (Canc)</button>
+    </div>`;
+  const ruolo = $("#etichetta-avversario"), numero = $("#numero-avversario");
+  ruolo.value = g.etichetta;
+  numero.value = g.numero || "";
+  let ricordato = false;
+  const cambia = (fn) => {
+    if (!ricordato) { ricordaStato(); ricordato = true; } // un solo Annulla per tutta la scrittura
+    fn();
+    disegnaCampo(svgCampo, schemaCorrente, {});
+    salvaTraPoco();
+  };
+  ruolo.addEventListener("input", () => cambia(() => {
+    const v = ruolo.value.trim().toUpperCase().slice(0, 3);
+    if (v) { g.etichetta = v; g.forma = formaAvversario(lato, v); }
+  }));
+  numero.addEventListener("input", () => cambia(() => {
+    const v = (typeof pulisciNumero === "function" ? pulisciNumero(numero.value) : numero.value.replace(/\D/g, "").slice(0, 3));
+    if (v) g.numero = v; else delete g.numero;
+  }));
+  for (const c of [ruolo, numero]) c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "Escape") c.blur(); });
+  $("#togli-avversario").addEventListener("click", togliAvversarioScelto);
+  return true;
 }
 
 /* ---------- Tasti: Canc toglie la pedina avversaria scelta, Esc la deseleziona ---------- */

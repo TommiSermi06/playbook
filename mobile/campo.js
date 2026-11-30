@@ -140,6 +140,7 @@ function disegnaCampoDentro(svg, schema, { miniatura = false, anima = false, rit
 
   // Avversari in trasparenza (../avversari.js)
   if (typeof disegnaAvversari === "function") disegnaAvversari(svg, schema);
+  if (typeof disegnaMarcature === "function") disegnaMarcature(svg, schema); // marcature a uomo
 
   // Tracce (sotto i giocatori). Con "anima" partono una dopo l'altra.
   const livello = crea("g", { class: "tracce" + (anima ? " in-animazione" : "") }, svg);

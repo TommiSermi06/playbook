@@ -27,6 +27,14 @@ const TIPI_TRACCIA = {
     { id: "uomo",    nome: "Marcatura a uomo",  fine: "freccia", tratteggio: true },
   ],
 };
+/* Misura dell'area di una zona (yarde, semiassi orizzontale e verticale):
+   si cambia con le maniglie sul campo (computer) → traccia.zona = { rx, ry } */
+const ZONA_PREDEFINITA = { rx: 2.6, ry: 1.5 };
+function misuraZona(t) {
+  const z = (t && t.zona) || {};
+  return { rx: z.rx > 0 ? z.rx : ZONA_PREDEFINITA.rx, ry: z.ry > 0 ? z.ry : ZONA_PREDEFINITA.ry };
+}
+
 function infoTipo(tipo) {
   return [...TIPI_TRACCIA.attacco, ...TIPI_TRACCIA.difesa, ...(TIPI_TRACCIA.speciali || [])].find((t) => t.id === tipo) || TIPI_TRACCIA.attacco[0];
 }
@@ -326,7 +334,8 @@ function disegnaTraccia(genitore, g, { anima = false, idMaschera = "", scala = 1
   } else if (info.fine === "punto") {
     crea("circle", { r: 0.42, class: "punto-finale" }, finale); // dove il QB si ferma per lanciare
   } else if (info.fine === "zona") {
-    crea("ellipse", { rx: 2.6, ry: 1.5, transform: `rotate(${(-ang * 180) / Math.PI})`, class: "area-zona" }, finale);
+    const z = misuraZona(t);
+    crea("ellipse", { rx: z.rx, ry: z.ry, transform: `rotate(${(-ang * 180) / Math.PI})`, class: "area-zona" }, finale);
   }
 }
 
@@ -342,6 +351,7 @@ const Tracce = {
     if (schemaBloccato()) return;
     ricordaStato();
     g.traccia = traccia;
+    delete g.uomo; // un compito alla volta: la traccia sostituisce la marcatura a uomo
     this.daAnimare = g.id;
     chiudiMenuTracce();
     ridisegna();
@@ -413,6 +423,7 @@ const Tracce = {
     if (d.punti.length) {
       ricordaStato(d.prima);
       d.giocatore.traccia = { tipo: d.tipo, nome: "A mano", curva: d.curva, punti: d.punti };
+      delete d.giocatore.uomo;
       salvaTraPoco();
     }
     aggiornaSuggerimento();
@@ -566,6 +577,9 @@ function apriMenuTracce(g) {
     aggiungiAzione("Blocco dritto", "B", () => Tracce.applica(g, { tipo: "blocco", nome: "Blocco", punti: [dentroCampo(g, 0, 1.5)] }));
     aggiungiAzione("✏️  Disegna il blocco a mano", "T", () => Tracce.iniziaDisegno(g));
   } else {
+    if (schemaCorrente.lato === "difesa" && typeof Uomo !== "undefined") {
+      aggiungiAzione(g.uomo ? "🔗  A uomo: cambia avversario" : "🔗  A uomo (sul ricevitore più vicino)", "U", () => Uomo.marca(g));
+    }
     aggiungiAzione("✏️  Disegna a mano", "T", () => Tracce.iniziaDisegno(g));
     if (attacco && !formatoDi(schemaCorrente).flag) { // nel flag non si blocca
       aggiungiAzione("Blocco", "B", () => Tracce.applica(g, { tipo: "blocco", nome: "Blocco", punti: [dentroCampo(g, 0, 1.5)] }));
@@ -586,6 +600,7 @@ function apriMenuTracce(g) {
     aggiungiAzione(g.traccia.curva ? "〰️  Linea con angoli netti" : "〰️  Linea morbida (curva)", "C", () => Tracce.commutaCurva(g));
     aggiungiAzione("Rimuovi traccia", "Canc", () => Tracce.rimuovi(g), "distruttiva");
   }
+  else if (g.uomo && typeof Uomo !== "undefined") aggiungiAzione("Togli la marcatura a uomo", "Canc", () => Uomo.togli(g), "distruttiva");
   else aggiungiAzione("Togli giocatore dal campo", "Canc", () => rimuoviGiocatore(g), "distruttiva");
   menu.appendChild(azioni);
 

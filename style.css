@@ -1050,6 +1050,10 @@ body.app-pronta .pannello { animation: daDestra 0.6s 0.16s var(--curva) both; }
   transition: r 0.15s;
 }
 .maniglia:hover { r: 0.55; }
+/* Maniglie della zona: quadratini gialli sul bordo dell'ovale */
+.maniglia-zona { fill: #FFD60A; stroke: var(--sfondo); stroke-width: 0.1; }
+.maniglia-zona.rx { cursor: ew-resize; }
+.maniglia-zona.ry { cursor: ns-resize; }
 
 /* Durante il disegno a mano: mirino */
 body.disegnando .campo,
@@ -2715,6 +2719,12 @@ body.modo-note .campo[data-strumento="sposta"] { cursor: default; }
 /* ==========================================================================
    AVVERSARI IN TRASPARENZA
    ========================================================================== */
+/* Marcatura a uomo (avversari.js / uomo.js): tratteggio senza freccia */
+.linea-uomo { stroke: var(--ruolo-db); stroke-width: 0.22; stroke-dasharray: 0.55 0.4; stroke-linecap: round; opacity: 0.9; pointer-events: none; }
+.stampa .linea-uomo { stroke: var(--inchiostro, #222); opacity: 0.75; }
+/* Mentre scegli l'uomo da marcare, le pedine avversarie si illuminano */
+body.scegli-uomo .campo .avversari .giocatore { opacity: 0.85; cursor: pointer; }
+body.scegli-uomo .campo .avversari .giocatore .alone { stroke: #FFD60A; stroke-width: 0.25; }
 .avversari .giocatore { opacity: 0.42; }
 .avversari .giocatore.selezionato { opacity: 0.75; }
 .avversari .giocatore .alone { stroke: #FFFFFF; }

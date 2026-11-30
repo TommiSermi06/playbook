@@ -147,6 +147,7 @@ function disegnaCampoDentro(svg, schema, { miniatura, selezionato, stampa, vivo 
 
   // Avversari in trasparenza (avversari.js): sotto tracce e giocatori
   disegnaAvversari(svg, schema, { selezionato: vivo && typeof Avversari !== "undefined" ? Avversari.sel : null });
+  disegnaMarcature(svg, schema); // marcature a uomo: linea tratteggiata difensore → avversario
 
   // Tracce (sotto i giocatori): un gruppo per giocatore, spostato sulla
   // sua posizione, così quando lo trascini la traccia lo segue.
@@ -187,7 +188,22 @@ function disegnaCampoDentro(svg, schema, { miniatura, selezionato, stampa, vivo 
     sel.traccia.punti.forEach((p, i) => {
       crea("circle", { cx: sel.x + p.dx, cy: yDisegno(sel.y + p.dy), r: 0.42, class: "maniglia", "data-indice": i }, maniglie);
     });
+    // Zona: due maniglie quadrate per allargarla (lato) e alzarla (sopra)
+    for (const m of manigliZona(sel)) {
+      crea("rect", { x: m.x - 0.38, y: m.y - 0.38, width: 0.76, height: 0.76, rx: 0.12, class: "maniglia maniglia-zona " + m.asse, "data-zona": m.asse }, maniglie);
+    }
   }
+}
+
+/* Le maniglie della zona: a destra dell'ovale (larghezza) e sopra (altezza),
+   in coordinate di disegno */
+function manigliZona(g) {
+  const t = g && g.traccia;
+  if (!t || t.tipo !== "zona" || !t.punti.length) return [];
+  const ultimo = t.punti[t.punti.length - 1];
+  const cx = g.x + ultimo.dx, cy = yDisegno(g.y + ultimo.dy);
+  const z = misuraZona(t);
+  return [{ asse: "rx", x: cx + z.rx, y: cy, cx, cy }, { asse: "ry", x: cx, y: cy - z.ry, cx, cy }];
 }
 
 /* ---------- Regola: nessuno oltre la linea di scrimmage ----------
@@ -234,6 +250,7 @@ function posizionaGiocatore(g) {
   if (maniglie) maniglie.remove();
   aggiornaProfondita(g);
   if (g === centroDi(schemaCorrente)) seguiPalla();
+  if (g.uomo) ridisegnaMarcature(svgCampo, schemaCorrente);
 }
 
 /* ---------- Il pallone ---------- */
@@ -758,6 +775,7 @@ function mostraInfoGiocatore() {
   if (Selezione.attiva()) { mostraPannelloSelezione(); return; } // più giocatori selezionati
   const box = $("#info-giocatore");
   const g = schemaCorrente.giocatori.find((g) => g.id === giocatoreSelezionato);
+  if (!g && Avversari.sel && mostraInfoAvversario(box)) return; // una pedina avversaria (avversari-ui.js)
   if (!g) {
     box.innerHTML = schemaCorrente.bloccato
       ? '<p class="testo-secondario">🔒 Schema bloccato. Sbloccalo con il lucchetto per modificarlo.</p>'
@@ -1002,6 +1020,10 @@ function selezionaGiocatore(id) {
 function manigliaVicina(p) {
   const g = schemaCorrente.giocatori.find((g) => g.id === giocatoreSelezionato);
   if (!g || !g.traccia) return null;
+  // Prima le maniglie della zona (stanno sul bordo dell'ovale)
+  for (const m of manigliZona(g)) {
+    if (Math.hypot(m.x - p.x, m.y - p.y) < 0.8) return { giocatore: g, zona: m.asse, cx: m.cx, cy: m.cy };
+  }
   let migliore = null, distMin = 0.9;
   g.traccia.punti.forEach((pt, i) => {
     const d = Math.hypot(g.x + pt.dx - p.x, yDisegno(g.y + pt.dy) - p.y);
@@ -1040,25 +1062,32 @@ svgCampo.addEventListener("pointerdown", (evento) => {
   }
 
   const g = giocatoreVicino(p);
+  const avv = !g && avversarioVicino(p); // pedina avversaria in trasparenza (avversari-ui.js)
 
-  // Selezione multipla (selezione.js): Maiusc+clic aggiunge o toglie un giocatore
+  // «A uomo» (uomo.js): si sceglie l'avversario da marcare con un clic
+  if (avv && typeof Uomo !== "undefined" && Uomo.inScelta()) { evento.preventDefault(); Uomo.scegli(avv); return; }
+  if (typeof Uomo !== "undefined") Uomo.fine(); // un clic altrove chiude la scelta
+
+  // Selezione multipla (selezione.js): Maiusc+clic aggiunge o toglie un giocatore o un avversario
   if (g && evento.shiftKey) { evento.preventDefault(); Selezione.commuta(g); return; }
+  if (avv && evento.shiftKey) { evento.preventDefault(); Selezione.commutaAvversario(avv); return; }
   // Trascinando uno dei selezionati si sposta tutto il gruppo
-  if (g && Selezione.attiva() && Selezione.ids.has(g.id)) {
+  if ((g && Selezione.attiva() && Selezione.ids.has(g.id)) || (avv && Selezione.attiva() && Selezione.avv.has(avv.id))) {
     evento.preventDefault();
     svgCampo.setPointerCapture(evento.pointerId);
     document.body.classList.add("trascinando");
-    trascinamento = { ...iniziaTrascinamentoGruppo(p), giocatore: g };
+    trascinamento = { ...iniziaTrascinamentoGruppo(p), giocatore: g || null, avversario: g ? null : avv };
     return;
   }
 
-  // Pedina avversaria (avversari-ui.js): si trascina come le tue
-  const avv = !g && avversarioVicino(p);
+  // Pedina avversaria: si trascina come le tue
   if (avv) {
     evento.preventDefault();
     svgCampo.setPointerCapture(evento.pointerId);
     chiudiMenuTracce();
     giocatoreSelezionato = null;
+    Selezione.ids.clear();
+    Selezione.avv.clear();
     document.body.classList.add("trascinando");
     trascinamento = iniziaTrascinamentoAvversario(avv, p);
     disegnaCampo(svgCampo, schemaCorrente, {});
@@ -1115,6 +1144,17 @@ svgCampo.addEventListener("pointermove", (evento) => {
   const g = trascinamento.giocatore;
 
   // Trascinamento di un punto della traccia
+  if (trascinamento.tipo === "maniglia" && trascinamento.zona) {
+    // Zona più larga o più alta (Maiusc: a mezze yarde)
+    const passo = evento.shiftKey ? 0.5 : 0.1;
+    const z = { ...misuraZona(g.traccia) };
+    if (trascinamento.zona === "rx") z.rx = Math.min(26, Math.max(0.8, Math.round(Math.abs(p.x - trascinamento.cx) / passo) * passo));
+    else z.ry = Math.min(15, Math.max(0.6, Math.round(Math.abs(p.y - trascinamento.cy) / passo) * passo));
+    g.traccia.zona = { rx: +z.rx.toFixed(1), ry: +z.ry.toFixed(1) };
+    trascinamento.mosso = true;
+    disegnaCampo(svgCampo, schemaCorrente, { selezionato: giocatoreSelezionato });
+    return;
+  }
   if (trascinamento.tipo === "maniglia") {
     const passo = evento.shiftKey ? 0.5 : 0.1;
     const x = Math.round(p.x / passo) * passo;
@@ -1151,7 +1191,8 @@ function fineTrascinamento() {
   if (t.tipo === "avversario") { fineTrascinamentoAvversario(t); return; }
   if (t.tipo === "gruppo") {
     if (t.mosso) { ricordaStato(t.prima); salvaTraPoco(); disegnaCampo(svgCampo, schemaCorrente, {}); }
-    else { Selezione.imposta([t.giocatore.id]); apriMenuTracce(t.giocatore); } // clic: solo lui
+    else if (t.giocatore) { Selezione.imposta([t.giocatore.id]); apriMenuTracce(t.giocatore); } // clic: solo lui
+    else if (t.avversario) Selezione.imposta([], [t.avversario.id]);
     return;
   }
   if (t.mosso) {
@@ -1392,6 +1433,7 @@ document.addEventListener("keydown", (e) => {
       return;
     }
     if (e.key === "t" || e.key === "T") { e.preventDefault(); Tracce.iniziaDisegno(sel); return; }
+    if ((e.key === "u" || e.key === "U") && schemaCorrente.lato === "difesa") { e.preventDefault(); Uomo.marca(sel); return; }
     if (e.key === "c" || e.key === "C") { e.preventDefault(); Tracce.commutaCurva(sel); return; }
     if ((e.key === "b" || e.key === "B") && (attacco || schemaCorrente.lato === "speciali") && !eQuarterback(sel) && !formatoDi(schemaCorrente).flag) {
       Tracce.applica(sel, { tipo: "blocco", nome: "Blocco", punti: [dentroCampo(sel, 0, versoSchema(schemaCorrente) === "attacco" ? 1.5 : -1.5)] });
@@ -1401,6 +1443,7 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
       if (sel.traccia) Tracce.rimuovi(sel);
+      else if (sel.uomo) Uomo.togli(sel);
       else rimuoviGiocatore(sel);
       return;
     }

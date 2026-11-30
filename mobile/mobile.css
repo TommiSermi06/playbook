@@ -834,3 +834,6 @@ a.riga { display: flex; }
   color: var(--testo-secondario); background: var(--sfondo);
 }
 .titolo-sezione-elenco .conto { font-weight: 600; }
+
+/* Marcatura a uomo (../avversari.js): tratteggio senza freccia */
+.linea-uomo { stroke: var(--ruolo-db); stroke-width: 0.22; stroke-dasharray: 0.55 0.4; stroke-linecap: round; opacity: 0.9; }

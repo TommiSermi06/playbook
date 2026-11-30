@@ -3,6 +3,13 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.55 — difesa: zone su misura, marcatura a uomo, attacco avversario come i tuoi
+
+- **Zone su misura**: selezionando un difensore con una zona compaiono due maniglie gialle sull'ovale, a destra (larghezza) e in alto (altezza): si trascinano per allargare o stringere l'area (Maiusc: a mezze yarde). La misura resta nello schema (`traccia.zona = { rx, ry }`) e si vede anche sul telefono e in stampa
+- **Marcatura a uomo** (`uomo.js`): difensore selezionato → «🔗 A uomo» nel menu (tasto U). L'app lo collega da sola al ricevitore avversario più vicino non ancora marcato, con una linea tratteggiata SENZA freccia tra le due pedine (`giocatore.uomo`); clic su un'altra pedina avversaria per cambiare uomo; la linea segue le pedine quando si spostano; Canc o «Togli la marcatura a uomo» la toglie. Una traccia nuova sostituisce la marcatura (un compito alla volta)
+- **Attacco (o difesa) avversario come i tuoi giocatori**: Maiusc + clic e il riquadro sul prato selezionano anche le pedine avversarie, da sole o insieme alle tue; il gruppo si trascina o si sposta con le frecce e ognuno resta dalla propria parte della linea di scrimmage; «Stessa profondità» e Canc valgono anche per loro
+- **Ruolo e #numero delle pedine avversarie**: clic su una pedina avversaria → nel pannello a destra Ruolo e Numero; con il numero dentro la pedina compare «#88» al posto della lettera (anche telefono e stampa)
+
 ## Versione 0.54 — foglio partita di carta (quando il telefono non si può usare)
 
 - Stampa → nuovo tipo **«Foglio partita»** (`foglio-partita.js`): 3 fogli A4 da 32 righe numerate (Chiamata, Yarde, Esito, Gioc. #, Down & dist. di controllo, Note), con campi Avversario / Data / Scrive e la legenda dei codici. Stili: «Con le chiamate» (accanto l'elenco numero → schema, così si scrive solo il numero) o «Solo righe»
@@ -383,5 +390,6 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `partite.js`, `partite.css` — partite segnate in gara: catena down/distanza, statistiche, consigli, report; `mobile/gara.js` la gara dal telefono; `partite-pc.js` il report sul computer
 - `supabase/partite.sql` — partite online (da lanciare una volta nell'SQL Editor)
 - `foglio-partita.js` — foglio partita da stampare e «Aggiungi dal foglio» (dal testo alla partita)
+- `uomo.js` — marcatura a uomo: collega un difensore alla pedina avversaria che marca
 - `lib/` — librerie Supabase e pdf.js (incluse, senza CDN)
 - `app.js` — disegno del campo, trascinamento, schermate
