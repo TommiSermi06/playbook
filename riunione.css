@@ -67,3 +67,23 @@ body.in-riunione #toast { z-index: 950; bottom: auto; top: 18px; }
 
 /* Pulsante nell'editor */
 .btn-riunione { margin-right: 2px; }
+
+/* Avversari in trasparenza (tasto A) */
+.riunione-avv {
+  position: absolute; left: 24px; bottom: 84px; width: min(360px, calc(100vw - 48px));
+  padding: 14px 16px; border-radius: 14px; z-index: 7;
+  background: rgba(18, 24, 21, 0.96); border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+}
+.riunione-avv[hidden] { display: none; }
+.riunione-avv h3 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: #FF9F1C; }
+.riunione-avv select {
+  width: 100%; font: inherit; font-size: 15px; color: #F4F6F5; padding: 9px 10px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16); background: #1B2420;
+}
+.riunione-avv p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: #A9B4AE; }
+.riunione-avv-azioni { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.riunione-avv-azioni .riunione-btn { background: rgba(255, 255, 255, 0.08); font-size: 13.5px; }
+.riunione-avv-azioni .riunione-tieni { background: #FF9F1C; color: #1A1206; }
+.riunione.su-avversario .riunione-lavagna { cursor: grab; }
+.riunione.sposta-avversario .riunione-lavagna { cursor: grabbing; }

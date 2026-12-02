@@ -3,6 +3,11 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.59 — riunione: la difesa in trasparenza
+
+- In riunione, **🛡 Avversari** (tasto **A**): si mette in campo la difesa avversaria (o l'attacco, su uno schema di difesa; la squadra avversaria negli special teams) scegliendo una formazione tua, una pronta o uno schema dell'altro lato. Le pedine compaiono in trasparenza e si **trascinano** sul campo per spiegare come si schierano, sempre dalla loro parte della linea; trascinare una pedina ha la precedenza sulla penna
+- Le modifiche valgono solo per la riunione (si lavora su una copia dello schema; tornando sullo schema le ritrovi). Il pallino in «🛡 Avversari •» indica modifiche non salvate: «💾 Tieni nello schema» le salva davvero (chi può modificare; non con lo schema bloccato). «🙈 Nascondi» e «Togli» per la riunione
+
 ## Versione 0.58 — modalità riunione (lavagna da proiettore)
 
 - **📽 Riunione** nell'editor (tasto **P**), `riunione.js` + `riunione.css`: schermo intero, sfondo scuro, lo schema più grande possibile con nome, formazione e categoria. Si presentano gli schemi dell'elenco così come li vedi (lato, ricerca, filtri, sezioni), partendo da quello aperto; uscendo, l'editor resta sull'ultimo schema mostrato
