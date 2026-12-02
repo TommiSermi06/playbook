@@ -402,6 +402,7 @@ input, textarea { font: inherit; color: inherit; }
 }
 .btn-anima { right: 10px; }
 .btn-zoom { left: 10px; }
+.btn-giocatori-m { top: 10px; bottom: auto; right: 10px; }
 .indice-schema { margin: 8px 16px 0; text-align: center; font-size: 13px; color: var(--testo-secondario); }
 .info-chiamata { display: flex; align-items: center; gap: 14px; margin: 18px 16px 4px; }
 .numero-grande {

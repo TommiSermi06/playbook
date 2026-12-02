@@ -502,6 +502,10 @@ function mostraSchema(anima) {
   $("#schema-barra-titolo").textContent = s.nome || "Senza nome";
   disegnaCampo($("#campo-grande"), s, { anima, ritaglio: Stato.zoom, logo: Stato.profilo.logo_url });
   $("#btn-zoom").textContent = Stato.zoom ? "Campo intero" : "Ingrandisci";
+  // Titolari / riserve / solo ruoli (../depth.js), se il playbook ha un depth chart
+  const conDepth = Depth.attivo(Playbook.trova(s.playbook));
+  $("#btn-giocatori-m").hidden = !conDepth;
+  $("#btn-giocatori-m").textContent = `👥 ${Depth.NOMI_VISTA[Depth.vista]}`;
   $("#indice-schema").textContent = Stato.elenco.length > 1
     ? `${Stato.indice + 1} di ${Stato.elenco.length} · scorri per cambiare` : "";
   const num = $("#numero-grande");
@@ -538,6 +542,13 @@ $("#btn-anima").addEventListener("click", () => {
   $("#btn-anima").textContent = "■ Ferma";
 });
 $("#btn-zoom").addEventListener("click", () => { Stato.zoom = !Stato.zoom; mostraSchema(false); });
+// 👥: titolari → 2ª linea → 3ª linea → solo ruoli → titolari…
+$("#btn-giocatori-m").addEventListener("click", () => {
+  Animazione.ferma();
+  const i = Depth.VISTE.indexOf(Depth.vista);
+  Depth.impostaVista(Depth.VISTE[(i + 1) % Depth.VISTE.length]);
+  mostraSchema(false);
+});
 
 // Scorri a destra / sinistra sul campo per cambiare schema
 (() => {

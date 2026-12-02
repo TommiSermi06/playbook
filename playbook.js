@@ -318,6 +318,7 @@ function apriMenuScheda(bottone, pb) {
     ["Apri", () => apriPlaybook(pb.id)],
     ["Duplica (una copia tutta mia)", () => duplicaPlaybook(pb)],
     ["Partite e statistiche…", () => PartitePC.apri(pb)],
+    ["Depth chart…", () => DepthPC.apri(pb)],
     ["Quiz dei giocatori…", () => apriQuiz(pb)],
     ["Esporta (copia di sicurezza)", () => esportaPlaybook(pb)],
     ["Lascia il playbook…", () => lasciaPlaybook(pb), "distruttiva"],
@@ -326,6 +327,7 @@ function apriMenuScheda(bottone, pb) {
     ["Rinomina…", () => apriFoglioPlaybook(pb)],
     ["Condividi e co-allenatori…", () => apriFoglioCondividi(pb)],
     ["Partite e statistiche…", () => PartitePC.apri(pb)],
+    ["Depth chart…", () => DepthPC.apri(pb)],
     ["Quiz dei giocatori…", () => apriQuiz(pb)],
     ["Duplica", () => duplicaPlaybook(pb)],
     ["Rinomina un ruolo…", () => apriRinominaRuolo(pb)],
@@ -768,6 +770,7 @@ $("#foglio-ruolo").addEventListener("submit", (e) => {
   const primaFormazioni = JSON.parse(JSON.stringify(formazioni));
   for (const s of schemi) s.giocatori.forEach((g) => { if (g.etichetta === sigla) g.etichetta = nuovo; });
   Dati.aggiornaMolti(schemi);
+  const depthPrima = rinominaNelDepth(playbookRuolo, lato, sigla, nuovo); // anche i posti del depth chart (depth.js)
   for (const f of formazioni) {
     f.giocatori.forEach((g) => { if (g.etichetta === sigla) g.etichetta = nuovo; });
     f.modificato = Date.now();
@@ -779,9 +782,35 @@ $("#foglio-ruolo").addEventListener("submit", (e) => {
   mostraAvviso(`${sigla} → ${nuovo} in ${schemi.length} ${schemi.length === 1 ? "schema" : "schemi"}`, () => {
     Dati.aggiornaMolti(primaSchemi);
     for (const f of primaFormazioni) FormazioniMie.ripristina(f);
+    if (depthPrima) { const pb = Playbook.trova(playbookRuolo.id); if (pb) { pb.depth = depthPrima; Playbook.salva(pb); } }
     dopoModificaRuoli();
   });
 });
+
+/* Rinominando un ruolo, anche il depth chart segue: "X" → "W" (e "T·<" → "OT·<").
+   Restituisce il depth chart di prima (per «Annulla») o null se non è cambiato. */
+function rinominaNelDepth(pbRuolo, lato, sigla, nuovo) {
+  const pb = Playbook.trova(pbRuolo.id);
+  if (!pb || !pb.depth || Playbook.permesso(pb.id) !== "proprietario") return null;
+  const prima = JSON.parse(JSON.stringify(pb.depth));
+  const gruppi = lato === "speciali" ? Object.keys(pb.depth).filter((g) => g !== "attacco" && g !== "difesa") : [lato];
+  let cambiato = false;
+  for (const g of gruppi) {
+    const righe = pb.depth[g] || {};
+    for (const chiave of Object.keys(righe)) {
+      const { ruolo, extra } = Depth.dividiPosto(chiave);
+      if (ruolo !== sigla) continue;
+      const nuova = nuovo + (extra ? "·" + extra : "");
+      if (righe[nuova]) continue; // c'è già: non sovrascrivo
+      righe[nuova] = righe[chiave];
+      delete righe[chiave];
+      cambiato = true;
+    }
+  }
+  if (!cambiato) return null;
+  Playbook.salva(pb);
+  return prima;
+}
 
 // Ridisegna quello che è a schermo dopo il cambio dei ruoli
 function dopoModificaRuoli() {

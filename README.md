@@ -3,6 +3,14 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.57 — depth chart: titolari e riserve
+
+- **Depth chart** (`depth.js`, finestra `depth-pc.js`): menu ⋯ del playbook → «Depth chart…» o il pulsante 👥 nell'editor. Schede Attacco, Difesa e una per ogni unità degli special teams; una riga per ogni posto usato dagli schemi (raggruppati per reparto), colonne Titolare / 2ª linea / 3ª linea. Si scrive «12», «Rossi» o «#12 Rossi»: il giocatore si completa dalla rosa o ci entra se è nuovo. A destra la rosa, con numero e nome correggibili (cambiano ovunque) e dove gioca ognuno. In rosso lo stesso giocatore in due posti dello stesso livello
+- Stesso ruolo due volte nello schema (due T, due C…): «T sinistro» e «T destro» secondo la posizione in campo; tre o più: 1°, 2°, 3° da sinistra
+- **Sulle pedine** il numero dentro e il cognome sotto, in editor, miniature, telefono e stampa. Pulsante 👥: Titolari / 2ª linea / 3ª linea / Solo ruoli (senza riserva in quel posto resta chi gioca prima). Sul telefono il pulsante 👥 sul campo passa da una vista all'altra. La vista vale per il dispositivo
+- Numero e nome scritti a mano su una pedina vincono sempre. «✨ Riempi dai nomi già scritti sulle pedine» costruisce il depth chart da quelli (il più frequente in ogni posto è il titolare); «Fai seguire il depth chart a N pedine» toglie le scritte uguali al titolare, così da lì in poi cambiano col depth chart
+- Sta dentro al playbook (`pb.rosa`, `pb.depth`): si salva online e si condivide senza nuovi script. Lo modifica il proprietario; staff e link dei giocatori lo vedono. «Rinomina un ruolo» aggiorna anche i posti del depth chart; i numeri della rosa compaiono tra i giocatori della modalità partita
+
 ## Versione 0.56 — cronologia delle versioni di uno schema
 
 - **Cronologia versioni** (`versioni.js`): pannello dello schema → «Cronologia versioni…». A sinistra «Adesso», le versioni 📌 fissate e quelle automatiche divise per giorno; a destra l'anteprima del campo e cosa cambia rispetto ad adesso (giocatori spostati, tracce, nome, note…). «↩︎ Ripristina questa versione» la riporta nell'editor (Ctrl+Z o «Annulla» nell'avviso tornano indietro); prima del ripristino lo stato di adesso resta in cronologia come «Prima del ripristino». Frecce ↑↓ per scorrere le versioni
@@ -399,6 +407,8 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `supabase/versioni.sql` — cronologia degli schemi: tabella `schemi_versioni` e trigger che salva la versione precedente (da lanciare una volta)
 - `foglio-partita.js` — foglio partita da stampare e «Aggiungi dal foglio» (dal testo alla partita)
 - `uomo.js` — marcatura a uomo: collega un difensore alla pedina avversaria che marca
+- `depth.js` — depth chart: rosa, posti delle pedine, chi va su ogni pedina e vista titolari/riserve (computer, telefono, stampa)
+- `depth-pc.js` — finestra del depth chart sul computer e pulsante 👥 nell'editor
 - `versioni.js` — cronologia delle versioni di uno schema: anteprima, differenze, ripristino, versioni fissate
 - `lib/` — librerie Supabase e pdf.js (incluse, senza CDN)
 - `app.js` — disegno del campo, trascinamento, schermate

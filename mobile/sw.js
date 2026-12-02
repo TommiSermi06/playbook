@@ -4,10 +4,10 @@
    subito; se non c'è rete usa la copia salvata.
    I dati degli schemi stanno nella copia del telefono (localStorage).
    ========================================================================== */
-const CACHE = "playbook-mobile-m19";
+const CACHE = "playbook-mobile-m20";
 const FILE = [
-  "./", "index.html", "mobile.css?v=m16", "campo.js?v=m16", "mobile.js?v=m17", "editor.js?v=m14", "proposte.js?v=m3", "manifest.json",
-  "../config.js?v=m1", "../lib/supabase.js", "../filigrana.js?v=m12", "../pedine.js?v=m14", "../speciali.js?v=m15", "../avversari.js?v=m15", "../annotazioni.js?v=m7", "../formazioni.js?v=m14", "../regole.js?v=m14",
+  "./", "index.html", "mobile.css?v=m17", "campo.js?v=m17", "mobile.js?v=m18", "editor.js?v=m14", "proposte.js?v=m3", "manifest.json",
+  "../config.js?v=m1", "../lib/supabase.js", "../filigrana.js?v=m12", "../pedine.js?v=m15", "../depth.js?v=m1", "../speciali.js?v=m15", "../avversari.js?v=m15", "../annotazioni.js?v=m7", "../formazioni.js?v=m14", "../regole.js?v=m14",
   "../categorie.js?v=m14", "../tracce.js?v=m15", "../animazione.js?v=m14", "../cloud.js?v=m3", "../partite.js?v=m1", "../partite.css?v=m1", "gara.js?v=m1", "../quiz.js?v=m1", "../quiz.css?v=m1", "../icon-180.png",
 ];
 

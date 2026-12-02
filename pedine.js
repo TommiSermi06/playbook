@@ -27,14 +27,17 @@ function classeTestoPedina(g) {
 }
 
 // Scrive il testo dentro la pedina e, se c'è, il nome sotto
+// (il giocatore può venire dal depth chart, depth.js: lì si sceglie anche la vista)
 function scriviPedina(el, g, { miniatura = false } = {}) {
+  const v = typeof Depth !== "undefined" ? Depth.suPedina(g) : { numero: g.numero, nome: g.nome };
+  const scritta = { etichetta: g.etichetta, numero: v.numero, nome: v.nome };
   const testo = crea("text", {
-    class: classeTestoPedina(g),
+    class: classeTestoPedina(scritta),
     "text-anchor": "middle",
     "dominant-baseline": "central",
   }, el);
-  testo.textContent = testoPedina(g);
-  if (g.nome && !miniatura) {
+  testo.textContent = testoPedina(scritta);
+  if (scritta.nome && !miniatura) {
     const sotto = g.forma === "lettera" ? 1.35 : RAGGIO_GIOCATORE + 0.5;
     const nome = crea("text", {
       class: "nome-pedina",
@@ -42,7 +45,7 @@ function scriviPedina(el, g, { miniatura = false } = {}) {
       "text-anchor": "middle",
       "dominant-baseline": "central",
     }, el);
-    nome.textContent = g.nome;
+    nome.textContent = scritta.nome;
   }
   return testo;
 }
@@ -67,6 +70,13 @@ function impostaNumeroNome(g, numero, nome) {
    per i suggerimenti. Non serve un elenco a parte: si ricava dagli schemi. */
 function rosaDaSchemi(schemi) {
   const visti = new Map();
+  // Prima la rosa del depth chart del playbook (depth.js)
+  const idPb = schemi.length && schemi[0].playbook;
+  const pb = idPb && typeof Playbook !== "undefined" && Playbook.trova ? Playbook.trova(idPb) : null;
+  for (const r of (pb && pb.rosa) || []) {
+    const chiave = `${r.numero || ""}|${(r.nome || "").toLowerCase()}`;
+    if (!visti.has(chiave)) visti.set(chiave, { numero: r.numero || "", nome: r.nome || "" });
+  }
   for (const s of schemi) {
     for (const g of s.giocatori || []) {
       if (!g.numero && !g.nome) continue;

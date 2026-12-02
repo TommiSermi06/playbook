@@ -53,6 +53,7 @@ function disegnaCampo(svg, schema, { miniatura = false, selezionato = null, stam
 
 function disegnaCampoDentro(svg, schema, { miniatura, selezionato, stampa, vivo }) {
   svg.innerHTML = "";
+  if (typeof Depth !== "undefined") Depth.prepara(schema); // chi va su ogni pedina (depth chart)
   svg.setAttribute("viewBox", `0 0 ${LARGHEZZA_CAMPO} ${ALTEZZA_CAMPO}`);
 
   // Prato
@@ -552,6 +553,7 @@ function ridisegna() {
   mostraInfoGiocatore();
   mostraPannelloAvversari();
   if (typeof mostraSezioneSchema === "function") mostraSezioneSchema();
+  if (typeof DepthPC !== "undefined") DepthPC.aggiornaPulsanteVista();
 }
 
 /* ---------- Salvataggio automatico ----------
@@ -897,6 +899,10 @@ function collegaNumeroNome(g) {
   const campoNome = $("#nome-giocatore");
   campoN.value = g.numero || "";
   campoNome.value = g.nome || "";
+  // Senza scritta a mano: nei segnaposto il giocatore del depth chart (depth.js)
+  const dalDepth = typeof Depth !== "undefined" ? Depth.daDepth(g) : null;
+  campoN.placeholder = dalDepth && dalDepth.numero ? dalDepth.numero : "—";
+  campoNome.placeholder = dalDepth && dalDepth.nome ? `${dalDepth.nome} (depth chart)` : "Cognome";
   const rosa = rosaDaSchemi(schemiDelPlaybook().map((s) => (s.id === schemaCorrente.id ? schemaCorrente : s)));
   const lista = $("#rosa-giocatori");
   for (const r of rosa) if (r.nome) lista.appendChild(Object.assign(document.createElement("option"), { value: r.nome, label: r.numero ? `#${r.numero}` : "" }));
