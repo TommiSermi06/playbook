@@ -51,10 +51,11 @@ const Copia = (() => {
     return velo;
   }
 
-  function apri() {
+  // ids: gli schemi già spuntati (dalla scelta multipla); senza, quello aperto
+  function apri(ids) {
     if (!playbookCorrente) return;
     if (typeof salvaInSospeso === "function") salvaInSospeso();
-    scelti = new Set(schemaCorrente ? [schemaCorrente.id] : []);
+    scelti = new Set(Array.isArray(ids) && ids.length ? ids : schemaCorrente ? [schemaCorrente.id] : []);
     cerca = "";
     const velo = finestra();
     velo.hidden = false;

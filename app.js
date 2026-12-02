@@ -117,8 +117,12 @@ function disegnaCampoDentro(svg, schema, { miniatura, selezionato, stampa, vivo 
     }
   }
 
+  // End zone, se lo schema è vicino alla meta (campo-extra.js)
+  const extra = typeof CampoExtra !== "undefined";
+  if (extra) CampoExtra.disegnaEndZone(linee, schema, { miniatura });
+
   // Linea del primo down (10 yarde avanti) e linea di scrimmage
-  if (schema.lato !== "speciali") { // negli special teams il primo down non c'entra
+  if (schema.lato !== "speciali" && (!extra || CampoExtra.conPrimoDown(schema))) { // negli special teams il primo down non c'entra; «& goal» nemmeno
     crea("line", { x1: 0, x2: LARGHEZZA_CAMPO, y1: yDisegno(10), y2: yDisegno(10), class: "linea-primo-down" }, linee);
   }
   crea("line", { x1: 0, x2: LARGHEZZA_CAMPO, y1: yDisegno(0), y2: yDisegno(0), class: "linea-scrimmage" }, linee);
@@ -168,6 +172,9 @@ function disegnaCampoDentro(svg, schema, { miniatura, selezionato, stampa, vivo 
     }
   }
   if (vivo && conTracce) Tracce.daAnimare = null;
+
+  // Frecce di blocco dai compiti della linea (campo-extra.js)
+  if (extra) CampoExtra.disegnaBlocchi(svg, schema, { miniatura });
 
   // Frecce libere (note sul campo): sopra le tracce, sotto i giocatori
   disegnaFrecceNote(svg, schema);
@@ -392,9 +399,11 @@ function mostraElenco() {
     ? "Nessuno schema trovato."
     : `Nessuno schema di ${latoSelezionato}. Premi + per crearne uno.`;
 
+  const novita = typeof Commenti !== "undefined" ? delLato.filter((x) => Commenti.nuovo(x)).length : 0;
   $("#conteggio").textContent = delLato.length
-    ? `${delLato.length} ${delLato.length === 1 ? "schema" : "schemi"}`
+    ? `${delLato.length} ${delLato.length === 1 ? "schema" : "schemi"}${novita ? ` · ${novita} ${novita === 1 ? "novità" : "novità"}` : ""}`
     : "";
+  $("#conteggio").title = novita ? "Schemi cambiati da un altro coach dopo che li hai aperti (pallino arancione)" : "";
 
   // «＋ Sezione»: solo per il proprietario, dentro un playbook
   $("#btn-nuova-sezione").hidden = !(typeof puoGestireSezioni === "function" && puoGestireSezioni());
@@ -414,9 +423,11 @@ function mostraElenco() {
       if (chiusa) continue;
       for (const schema of g.schemi) lista.appendChild(rigaSchema(schema));
     }
+    if (typeof Multipla !== "undefined") Multipla.aggiorna();
     return;
   }
   for (const schema of schemi) lista.appendChild(rigaSchema(schema));
+  if (typeof Multipla !== "undefined") Multipla.aggiorna();
 }
 
 // Una riga dell'elenco degli schemi
@@ -440,12 +451,25 @@ function rigaSchema(schema) {
     if (schema.bloccato) titolo.insertAdjacentHTML("afterbegin", '<span class="mini-lucchetto" title="Bloccato">🔒</span> ');
     const sotto = document.createElement("span");
     sotto.className = "riga-sotto";
-    sotto.textContent = `${prefissoRiga(schema)}${schema.chiamata ? "#" + schema.chiamata + " · " : ""}${categoriaDi(schema) ? categoriaDi(schema).icona + " " + nomeCategoria(schema) + " · " : ""}${nomeFormazione(schema)} · ${dataBreve(schema.modificato)}`;
+    sotto.textContent = `${prefissoRiga(schema)}${typeof Commenti !== "undefined" ? Commenti.prefissoRiga(schema) : ""}${schema.chiamata ? "#" + schema.chiamata + " · " : ""}${categoriaDi(schema) ? categoriaDi(schema).icona + " " + nomeCategoria(schema) + " · " : ""}${nomeFormazione(schema)} · ${dataBreve(schema.modificato)}`;
     testi.append(titolo, sotto);
 
     riga.append(mini, testi);
-    riga.addEventListener("click", () => apriEditor(schema.id));
-    riga.addEventListener("keydown", (e) => { if (e.key === "Enter") apriEditor(schema.id); });
+    // Cambiato da un altro coach dopo che l'hai visto: pallino arancione (commenti.js)
+    if (typeof Commenti !== "undefined" && Commenti.nuovo(schema)) {
+      riga.classList.add("novita");
+      const p = document.createElement("span");
+      p.className = "pallino-novita";
+      p.title = `Modificato da ${(schema.modificatoDa && schema.modificatoDa.nome) || "un coach dello staff"} dopo l'ultima volta che l'hai aperto`;
+      titolo.prepend(p);
+    }
+    // Ctrl/⌘+clic, Maiusc+clic o «☑ Scegli»: sceglie più schemi (multipla.js)
+    if (typeof Multipla !== "undefined" && Multipla.ha(schema.id)) riga.classList.add("scelta");
+    riga.addEventListener("click", (e) => { if (typeof Multipla !== "undefined" && Multipla.clic(e, schema)) return; apriEditor(schema.id); });
+    riga.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") apriEditor(schema.id);
+      else if (e.key === " " && typeof Multipla !== "undefined" && Multipla.attivo) { e.preventDefault(); Multipla.clic({ ctrlKey: true, preventDefault() {} }, schema); }
+    });
     abilitaRiordino(riga, schema); // trascina per cambiare l'ordine
     return riga;
   }
@@ -462,10 +486,11 @@ function aggiornaRigaCorrente() {
   if (schemaCorrente.bloccato) titolo.insertAdjacentHTML("afterbegin", '<span class="mini-lucchetto" title="Bloccato">🔒</span> ');
   titolo.classList.toggle("senza-nome", !schemaCorrente.nome);
   riga.querySelector(".riga-sotto").textContent =
-    `${prefissoRiga(schemaCorrente)}${schemaCorrente.chiamata ? "#" + schemaCorrente.chiamata + " · " : ""}${categoriaDi(schemaCorrente) ? categoriaDi(schemaCorrente).icona + " " + nomeCategoria(schemaCorrente) + " · " : ""}${nomeFormazione(schemaCorrente)} · ${dataBreve(Date.now())}`;
+    `${prefissoRiga(schemaCorrente)}${typeof Commenti !== "undefined" ? Commenti.prefissoRiga(schemaCorrente) : ""}${schemaCorrente.chiamata ? "#" + schemaCorrente.chiamata + " · " : ""}${categoriaDi(schemaCorrente) ? categoriaDi(schemaCorrente).icona + " " + nomeCategoria(schemaCorrente) + " · " : ""}${nomeFormazione(schemaCorrente)} · ${dataBreve(Date.now())}`;
 }
 
 function scegliLato(lato) {
+  if (lato !== latoSelezionato && typeof Multipla !== "undefined" && Multipla.attivo) Multipla.esci();
   latoSelezionato = lato;
   document.querySelectorAll("#filtro-lato .segmento").forEach((b) =>
     b.classList.toggle("attivo", b.dataset.lato === lato));
@@ -499,8 +524,15 @@ function apriEditor(id, { focusNome = false } = {}) {
   fermaGioco(false);
   chiudiNoteCampo();
   Avversari.sel = null;
+  const primaAperto = schemaCorrente && schemaCorrente.id;
   schemaCorrente = Dati.trova(id);
   if (!schemaCorrente) return;
+  if (typeof Commenti !== "undefined") {
+    Commenti.segnaVisto(id); // le novità di questo schema le hai viste
+    if (primaAperto && primaAperto !== id) Commenti.segnaVisto(primaAperto);
+    const riga = document.querySelector(`#lista-schemi .riga.novita[data-id="${id}"]`);
+    if (riga) { riga.classList.remove("novita"); riga.querySelector(".pallino-novita")?.remove(); }
+  }
   impostaCampo(schemaCorrente); // misure del campo (lungo per alcuni special teams) prima di controllare le posizioni
   giocatoreSelezionato = null;
   Selezione.ids.clear();
@@ -557,6 +589,9 @@ function ridisegna() {
   if (typeof DepthPC !== "undefined") DepthPC.aggiornaPulsanteVista();
   if (typeof LineaPC !== "undefined") LineaPC.mostra();
   if (typeof ControPC !== "undefined") ControPC.mostra();
+  if (typeof Coperture !== "undefined") Coperture.mostra();
+  if (typeof AltraFormazione !== "undefined") AltraFormazione.aggiorna();
+  if (typeof Commenti !== "undefined") { Commenti.mostra(); Commenti.mostraFirma(); }
 }
 
 /* ---------- Salvataggio automatico ----------
@@ -1233,6 +1268,8 @@ function istantanea() {
     avversari: schemaCorrente.avversari || [],
     avversariNascosti: Boolean(schemaCorrente.avversariNascosti),
     protezione: schemaCorrente.protezione || null,
+    meta: schemaCorrente.meta || null,
+    copertura: schemaCorrente.copertura || null,
   });
 }
 
@@ -1246,6 +1283,9 @@ function ricordaStato(foto = istantanea()) {
 function ripristina(foto) {
   const { formato, formazione, giocatori, ribaltato, annotazioni, avversari, avversariNascosti, protezione } = JSON.parse(foto);
   if (protezione) schemaCorrente.protezione = protezione; else delete schemaCorrente.protezione;
+  const { meta, copertura } = JSON.parse(foto);
+  if (meta) schemaCorrente.meta = meta; else delete schemaCorrente.meta;
+  if (copertura) schemaCorrente.copertura = copertura; else delete schemaCorrente.copertura;
   schemaCorrente.annotazioni = annotazioni || [];
   schemaCorrente.avversari = avversari || [];
   schemaCorrente.avversariNascosti = Boolean(avversariNascosti);

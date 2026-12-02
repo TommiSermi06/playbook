@@ -191,6 +191,14 @@ const LineaPC = (() => {
     cb.addEventListener("change", () => { Linea.impostaSulCampo(cb.checked); ridisegna(); });
     vista.append(cb, document.createTextNode(" Mostra le sigle sul campo"));
     box.appendChild(vista);
+    // Le frecce di blocco disegnate dai compiti (campo-extra.js)
+    const vista2 = el("label", "riga-mostra linea-vista");
+    const cb2 = el("input", "interruttore");
+    cb2.type = "checkbox";
+    cb2.checked = CampoExtra.frecce;
+    cb2.addEventListener("change", () => { CampoExtra.impostaFrecce(cb2.checked); ridisegna(); if (typeof mostraElenco === "function") mostraElenco(); });
+    vista2.append(cb2, document.createTextNode(" Frecce di blocco sul campo"));
+    box.appendChild(vista2);
   }
 
   // «Salva come protezione…»: nome in linea

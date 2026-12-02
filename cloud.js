@@ -189,6 +189,42 @@ const Cloud = {
     if (error) throw new Error(traduciErrore(error));
   },
 
+  /* ---------------- Commenti dello staff (commenti.sql) ---------------- */
+  async commentiSchema(idSchema) {
+    const { data, error } = await this.client.from("schemi_commenti")
+      .select("id, schema_id, autore, nome, testo, creato")
+      .eq("schema_id", idSchema).order("creato", { ascending: true }).limit(300);
+    if (error) throw new Error(traduciErrore(error));
+    return data;
+  },
+
+  async aggiungiCommento(schema, testo, nome) {
+    const { data, error } = await this.client.from("schemi_commenti").insert({
+      schema_id: schema.id,
+      utente: Playbook.proprietarioDi(schema.playbook) || this.utente.id,
+      playbook: schema.playbook,
+      nome: (nome || "").slice(0, 60) || null,
+      testo: testo.slice(0, 1000),
+    }).select("id, schema_id, autore, nome, testo, creato").single();
+    if (error) throw new Error(traduciErrore(error));
+    return data;
+  },
+
+  async eliminaCommento(id) {
+    const { error } = await this.client.from("schemi_commenti").delete().eq("id", id);
+    if (error) throw new Error(traduciErrore(error));
+  },
+
+  // Quanti commenti ha ogni schema del playbook: Map(id schema → numero)
+  async contaCommenti(pb) {
+    const { data, error } = await this.client.from("schemi_commenti")
+      .select("schema_id").eq("playbook", pb.id).eq("utente", pb.proprietario || this.utente.id).limit(5000);
+    if (error) throw new Error(traduciErrore(error));
+    const conta = new Map();
+    for (const r of data || []) conta.set(r.schema_id, (conta.get(r.schema_id) || 0) + 1);
+    return conta;
+  },
+
   /* ---------------- Tabelle "semplici" (es. playbook) ----------------
      Ogni riga: id, utente, dati (JSON), modificato. */
   async scaricaRighe(tabella) {
@@ -482,6 +518,8 @@ function traduciErrore(errore) {
   if (/collaboratori_pkey/i.test(m)) return "Questa email è già stata invitata.";
   if (/relation .*partite|public\.partite|table .*partite/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))
     return "Manca un passaggio su Supabase: esegui lo script «partite.sql» nell'SQL Editor.";
+  if (/schemi_commenti/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))
+    return "Manca un passaggio su Supabase: esegui lo script «commenti.sql» nell'SQL Editor.";
   if (/schemi_versioni/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))
     return "Manca un passaggio su Supabase: esegui lo script «versioni.sql» nell'SQL Editor.";
   if (/quiz_risultati|salva_quiz/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))

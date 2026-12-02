@@ -127,7 +127,10 @@ function disegnaCampoDentro(svg, schema, { miniatura = false, anima = false, rit
       }
     }
   }
-  if (schema.lato !== "speciali") crea("line", { x1: 0, x2: LARGHEZZA_CAMPO, y1: yDisegno(10), y2: yDisegno(10), class: "linea-primo-down" }, linee);
+  // End zone, se lo schema è vicino alla meta (../campo-extra.js)
+  const extra = typeof CampoExtra !== "undefined";
+  if (extra) CampoExtra.disegnaEndZone(linee, schema, { miniatura });
+  if (schema.lato !== "speciali" && (!extra || CampoExtra.conPrimoDown(schema))) crea("line", { x1: 0, x2: LARGHEZZA_CAMPO, y1: yDisegno(10), y2: yDisegno(10), class: "linea-primo-down" }, linee);
   crea("line", { x1: 0, x2: LARGHEZZA_CAMPO, y1: yDisegno(0), y2: yDisegno(0), class: "linea-scrimmage" }, linee);
 
   // Note sul campo (../annotazioni.js): zone sotto tutto
@@ -158,6 +161,9 @@ function disegnaCampoDentro(svg, schema, { miniatura = false, anima = false, rit
       disegnaTraccia(gt, g, { anima: animaQui, idMaschera: `m-${g.id}-${Math.random().toString(36).slice(2, 7)}`, scala: miniatura ? 1.2 : 1 });
     }
   }
+
+  // Frecce di blocco dai compiti della linea (../campo-extra.js)
+  if (extra) CampoExtra.disegnaBlocchi(svg, schema, { miniatura });
 
   // Frecce libere sopra le tracce
   if (typeof disegnaFrecceNote === "function") disegnaFrecceNote(svg, schema);

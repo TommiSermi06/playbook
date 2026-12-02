@@ -844,3 +844,15 @@ a.riga { display: flex; }
   stroke: var(--contorno-difesa); stroke-width: 0.2; stroke-linejoin: round; paint-order: stroke;
   pointer-events: none; font-family: -apple-system, system-ui, sans-serif;
 }
+/* End zone e frecce di blocco (../campo-extra.js) */
+.end-zone-prato { fill: rgba(255, 159, 28, 0.12); }
+.end-zone-riga { stroke: rgba(255, 255, 255, 0.05); stroke-width: 0.25; }
+.end-zone-scritta { font-size: 3.2px; font-weight: 900; letter-spacing: 0.8px; fill: rgba(255, 255, 255, 0.12); font-family: -apple-system, system-ui, sans-serif; }
+.end-zone-base { fill: var(--prato, #16211B); }
+.fuori-campo { fill: var(--sfondo, #0F1412); opacity: 0.92; }
+.linea-meta { stroke: #FFFFFF; stroke-width: 0.5; }
+.linea-fondo { stroke: rgba(255, 255, 255, 0.85); stroke-width: 0.3; }
+.pilone { fill: #FF7A1A; }
+.freccia-blocco { fill: none; stroke: #A9B4AE; stroke-width: 0.22; stroke-linecap: round; stroke-linejoin: round; }
+.freccia-blocco.t { stroke-width: 0.26; }
+.punta-blocco { fill: #A9B4AE; }

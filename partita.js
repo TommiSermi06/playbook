@@ -35,7 +35,11 @@ function mostraPartita() {
     </div>
     <p class="avviso-chiamata" id="avviso-chiamata"></p>
     <div class="situazioni" id="situazioni"></div>
-    <button type="button" class="btn-mini" id="btn-numera">Numera in automatico</button>`;
+    <button type="button" class="btn-mini" id="btn-numera">Numera in automatico</button>
+    <div class="riga-campo riga-meta" id="riga-meta">
+      <span>Distanza dalla meta</span>
+      <input id="distanza-meta" type="number" min="1" max="20" inputmode="numeric" placeholder="—" title="Yarde dalla linea di meta: il campo mostra l'end zone (vuoto = campo aperto)">
+    </div>`;
 
   const campo = $("#numero-chiamata");
   campo.value = s.chiamata || "";
@@ -69,6 +73,20 @@ function mostraPartita() {
     $("#situazioni").appendChild(b);
   }
   $("#btn-numera").addEventListener("click", () => numeraInAutomatico(schemaCorrente.lato));
+
+  // Vicino alla meta: il campo mostra l'end zone (campo-extra.js)
+  const meta = $("#distanza-meta");
+  $("#riga-meta").hidden = s.lato === "speciali";
+  meta.value = s.meta || "";
+  meta.addEventListener("focus", () => ricordaStato());
+  meta.addEventListener("input", () => {
+    const n = parseInt(meta.value, 10);
+    if (Number.isNaN(n) || n < 1) delete schemaCorrente.meta;
+    else schemaCorrente.meta = Math.min(20, n);
+    disegnaCampo(svgCampo, schemaCorrente, { selezionato: giocatoreSelezionato });
+    salvaTraPoco();
+  });
+  meta.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "Escape") meta.blur(); });
 }
 
 // Nel link condiviso: solo il numero e le situazioni scelte dal coach

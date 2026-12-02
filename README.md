@@ -3,6 +3,17 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.68 — l'editor: coperture, più schemi insieme, commenti dello staff
+
+- **🛡 Coperture automatiche** (`coperture.js`, schemi di difesa, card «Copertura»): un clic su **C0, C1, C2, 2M, C3, C4, C6** e ogni difensore ha il suo compito: la linea in rush, le zone già disegnate della misura giusta (terzi, metà, quarti, flat, curl, hook), le marcature a uomo sui ricevitori e i back (se manca l'attacco avversario ne mette uno pronto), chi avanza in blitz. Chi prende cosa lo decide la posizione (la scelta con meno strada per tutti) con un occhio al ruolo: i DB in profondità, i corner nelle zone larghe, i LB sotto o in blitz. Poi si ritocca a mano; Ctrl+Z torna a prima. Avvisa se un ricevitore resta libero
+- **⇄ Stesso schema da un'altra formazione…** (`altra-formazione.js`, pannello dello schema, Ctrl+K o dalla scelta di più schemi): scegli le formazioni e nascono schemi nuovi con le stesse tracce e gli stessi compiti della linea. Ogni giocatore prende il lavoro di chi ha la stessa sigla, poi dello stesso ruolo nella posizione più vicina; se passa dall'altra parte del pallone la traccia si gira a specchio. Anteprima di ogni schema nuovo, con chi resta senza posto o senza traccia. L'originale non cambia; «Annulla» li toglie
+- **☑ Più schemi insieme** (`multipla.js`): Ctrl+clic (⌘+clic) o Maiusc+clic nell'elenco, oppure «☑ Scegli». La barra in alto: «Modifica…» cambia in un colpo categoria, tag (aggiungi o togli), situazioni, sezione, protezione della linea, «Funziona contro», lucchetto; poi «Copia in un altro playbook», «Da un'altra formazione», «Elimina». 📽 li presenta in riunione. Ogni voce parte da «lascia com'è»; tutto si annulla subito dopo. Esc per finire
+- **💬 Commenti dello staff** (`commenti.js` + `supabase/commenti.sql`, da eseguire una volta su Supabase): sotto ogni schema un filo di messaggi tra coach (Ctrl+Invio per mandare). Li vedono e scrivono il proprietario e tutto lo staff, anche chi ha solo lettura o proposte; ognuno cancella i suoi, il proprietario tutti. Nell'elenco: 💬 e il numero. Ti firmi con la prima parte dell'email; la cambi da «Ti firmi come…»
+- **Modificato da**: ogni salvataggio firma lo schema; in alto «modificato da Coach Luca, 2 ore fa» se non sei stato tu. Nei playbook con lo staff un **pallino arancione** segna gli schemi cambiati da un altro coach dopo l'ultima volta che li hai aperti, e il conteggio dice quante novità ci sono (Ctrl+K → «Segna tutti come visti»)
+- **🔎 Ricerca rapida Ctrl+K** (⌘K, `ricerca.js`): da ovunque, schemi (anche col numero di chiamata), comandi (nuovo schema, stampa, riunione, piani, scouting, depth chart, protezioni, coperture…) e playbook; ↑ ↓ e Invio
+- **End zone** (`campo-extra.js`, pannello «Partita» → «Distanza dalla meta», 1–20 yarde): linea di meta, end zone con la scritta, linea di fondo e piloni, su computer, telefono e stampa; dentro le 10 yarde sparisce la linea del primo down («& goal»)
+- **Frecce di blocco**: dai compiti della linea (zone, down, pull, trap, pass pro, slide…) una freccia breve con la «T» per ogni uomo che blocca, girata a specchio negli schemi ribaltati. Si accendono e spengono dal pannello «Linea»
+
 ## Versione 0.67 — scouting: analisi automatica del video
 
 - **🤖 Analizza il video da solo** (`scouting-auto.js`, nello scouting col video caricato sul computer; gratis, tutto nel browser):

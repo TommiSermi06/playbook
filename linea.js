@@ -74,7 +74,7 @@ const Linea = (() => {
     const m = sulCampo ? compiti(schema) : new Map();
     for (const g of schema.giocatori) {
       const c = m.get(g);
-      if (c) daPedina.set(g, c); else daPedina.delete(g);
+      if (c) daPedina.set(g, { ...c, specchio: Boolean(schema.ribaltato) }); else daPedina.delete(g);
     }
   }
 
@@ -83,7 +83,9 @@ const Linea = (() => {
     const c = daPedina.get(g);
     if (!c) return "";
     const r = regola(c.regola);
-    return r ? r.sigla : c.nota ? "•" : "";
+    if (!r) return c.nota ? "•" : "";
+    // Schema ribaltato: «a sinistra» diventa «a destra» (come le frecce)
+    return c.specchio ? r.sigla.replace(/[←→]/g, (f) => (f === "←" ? "→" : "←")) : r.sigla;
   }
 
   function impostaSulCampo(v) {

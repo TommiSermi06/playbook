@@ -379,6 +379,7 @@ function apriPlaybook(id) {
   const ultimo = schemiDelPlaybook()[0];
   if (ultimo) apriEditor(ultimo.id);
   else { scegliLato("attacco"); mostraElenco(); }
+  if (typeof Commenti !== "undefined") Commenti.caricaConteggi(pb); // 💬 nell'elenco
   // L'app "entra" nel playbook con la stessa animazione del login
   document.body.classList.remove("app-pronta");
   void document.body.offsetWidth;

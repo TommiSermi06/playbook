@@ -98,6 +98,7 @@ const Dati = {
   // (così l'ordine del playbook non cambia), uno nuovo va in cima.
   salva(schema) {
     schema.modificato = Date.now();
+    if (typeof Commenti !== "undefined") Commenti.firma(schema); // «modificato da» (commenti.js)
     const tutti = this.tutti();
     const i = tutti.findIndex((s) => s.id === schema.id);
     const bozza = this._segnaBozza(schema, i >= 0 ? tutti[i] : null);
@@ -125,7 +126,7 @@ const Dati = {
     const perId = new Map(schemi.map((s) => [s.id, s]));
     const adesso = Date.now();
     const prima = new Map(this.tutti().map((s) => [s.id, s]));
-    schemi.forEach((s) => { s.modificato = adesso; });
+    schemi.forEach((s) => { s.modificato = adesso; if (typeof Commenti !== "undefined") Commenti.firma(s); });
     const daMandare = schemi.filter((s) => !this._segnaBozza(s, prima.get(s.id)));
     this._scrivi(this.tutti().map((s) => perId.get(s.id) || s));
     daMandare.forEach((s) => this.daInviare.add(s.id));
