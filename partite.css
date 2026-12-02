@@ -255,3 +255,67 @@ td.doppio .depth-cella { border-color: var(--rosso); box-shadow: inset 0 0 0 1px
 .linea-vista { font-size: 12.5px; }
 .linea-nome-campo { margin-bottom: 8px; }
 .linea-nome-campo input { font-size: 15px; padding: 8px 10px; }
+
+/* ---------- Piani partita (piani.js) ---------- */
+.quiz-foglio.piani-foglio { width: min(760px, 100%); }
+.quiz-foglio.piani-foglio.aperto { width: min(1320px, 100%); height: 100%; }
+.piani-foglio .quiz-corpo { flex: 1; min-height: 0; }
+.piani-nuovo { display: grid; grid-template-columns: 1.4fr 150px 1.4fr auto; gap: 8px; margin-bottom: 14px; }
+.piani-nuovo input, .piani-nuovo select, .piani-barra input, .piani-cerca, .piani-filtri select, .piani-nuova-sezione input, .piani-campo-nota textarea {
+  min-width: 0; font: inherit; font-size: 14px; color: var(--testo);
+  padding: 8px 10px; border-radius: 9px; border: 1px solid var(--separatore); background: var(--sfondo-grigio);
+}
+.piani-elenco { display: flex; flex-direction: column; gap: 8px; }
+.piani-carta { display: flex; align-items: center; gap: 12px; padding: 4px 12px 4px 4px; border-radius: 12px; background: var(--sfondo-grigio); }
+.piani-carta .quiz-link { margin: 0; }
+.piani-carta-apri { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--testo); text-align: left; border-radius: 10px; }
+.piani-carta-apri:hover { background: var(--sfondo-hover); }
+.piani-carta-apri strong { font-size: 16px; }
+.piani-carta-apri span { font-size: 13px; color: var(--testo-secondario); }
+.piani-barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.piani-barra .quiz-secondario, .piani-barra .quiz-pieno { padding: 8px 14px; font-size: 14px; }
+.piani-avversario { width: 200px; font-weight: 700; }
+.piani-conta { margin-right: auto; font-size: 13px; color: var(--testo-secondario); }
+.piani-nota { margin: 0 0 8px; font-size: 12.5px; line-height: 1.45; color: var(--testo-secondario); }
+.piani-griglia { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.35fr) minmax(220px, 0.8fr); gap: 14px; align-items: start; }
+.piani-col { min-width: 0; padding: 10px; border-radius: 12px; background: var(--sfondo-grigio); }
+.piani-col h3 { margin: 2px 4px 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--testo-secondario); }
+.piani-col-schemi, .piani-col-sezioni { max-height: calc(100vh - 230px); overflow-y: auto; }
+.piani-col-schemi { position: relative; }
+.piani-cerca { width: 100%; margin-bottom: 6px; background: var(--sfondo-card); }
+.piani-filtri { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.piani-filtri select { background: var(--sfondo-card); font-size: 12.5px; padding: 6px 8px; }
+.piani-schemi, .piani-sezione-schemi { display: flex; flex-direction: column; gap: 3px; }
+.piani-riga { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 8px; background: var(--sfondo-card); cursor: grab; border-top: 2px solid transparent; }
+.piani-riga.usato { opacity: 0.72; }
+.piani-riga.in-trascinamento { opacity: 0.4; }
+.piani-riga.prima-di { border-top-color: var(--accento); }
+.piani-chiamata { flex: none; min-width: 24px; text-align: center; font-weight: 800; font-size: 13px; color: var(--accento); }
+.piani-testi { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.piani-nome { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.piani-sotto { font-size: 11.5px; color: var(--testo-secondario); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.piani-indicatori { display: flex; gap: 3px; flex: none; }
+.piani-quota { padding: 1px 5px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--sfondo-grigio); }
+.piani-quota.bene { color: #2FBF71; }
+.piani-quota.medio { color: #E2B400; }
+.piani-quota.male { color: var(--rosso); }
+.piani-quota.vs { color: var(--accento); }
+.piani-usato { flex: none; font-size: 11.5px; font-weight: 700; color: #2FBF71; }
+.piani-aggiungi, .piani-togli { flex: none; width: 26px; height: 26px; border: 0; border-radius: 7px; cursor: pointer; background: transparent; color: var(--testo-secondario); font-size: 15px; }
+.piani-aggiungi:hover { background: var(--accento-tenue); color: var(--accento); }
+.piani-togli:hover { color: var(--rosso); }
+.piani-sezione { padding: 6px; margin-bottom: 8px; border-radius: 10px; border: 2px solid transparent; }
+.piani-sezione.attiva { border-color: color-mix(in srgb, var(--accento) 55%, transparent); }
+.piani-sezione.bersaglio { border-color: var(--accento); background: var(--accento-tenue); }
+.piani-sezione-testa { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.piani-sezione-nome { flex: 1; min-width: 0; text-align: left; border: 0; background: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: 800; color: var(--testo); padding: 2px 4px; }
+.piani-sezione-conta { font-size: 12px; font-weight: 700; color: var(--testo-secondario); }
+.piani-mini { padding: 3px 8px; border: 0; border-radius: 7px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; background: var(--sfondo-card); color: var(--testo); }
+.piani-mini:hover { color: var(--accento); }
+.piani-vuota { margin: 0; padding: 10px; border: 1.5px dashed var(--separatore); border-radius: 8px; text-align: center; font-size: 12.5px; color: var(--testo-secondario); }
+.piani-nuova-sezione { display: flex; gap: 6px; margin-top: 4px; }
+.piani-nuova-sezione input { flex: 1; background: var(--sfondo-card); }
+.piani-nuova-sezione .quiz-secondario { padding: 7px 12px; font-size: 13px; background: var(--sfondo-card); }
+.piani-campo-nota { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 12.5px; font-weight: 600; color: var(--testo-secondario); }
+.piani-campo-nota textarea { resize: vertical; font-size: 13.5px; font-weight: 400; background: var(--sfondo-card); }
+@media (max-width: 980px) { .piani-griglia { grid-template-columns: 1fr 1fr; } .piani-col-note { grid-column: 1 / -1; } }

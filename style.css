@@ -3533,3 +3533,12 @@ html[data-tema="chiaro"] .giocatore .compito-pedina,
 .linea-stampa-tabella td b { font-weight: 800; margin-right: 1mm; }
 .linea-stampa-tabella td small { font-size: 6.5pt; color: #4A5450; }
 .linea-stampa-legenda { margin: 3mm 0 0; font-size: 6.5pt; line-height: 1.4; color: #4A5450; }
+
+/* ⋯ accanto al nome del playbook aperto (playbook.js) */
+.riga-nome-playbook { display: flex; align-items: center; gap: 6px; }
+.btn-menu-playbook { flex: none; width: 28px; height: 26px; border-radius: 8px; font-size: 16px; font-weight: 800; line-height: 1; color: var(--testo-secondario); }
+.btn-menu-playbook:hover { background: var(--sfondo-hover); color: var(--testo); }
+body.sola-lettura #btn-menu-playbook { display: none; }
+
+/* Call sheet di un piano partita: le note sull'avversario in testa (piani.js) */
+.callsheet-avversario { margin: -1mm 0 2.5mm; padding: 1.5mm 2.5mm; border-radius: 1.5mm; background: rgba(0, 0, 0, 0.05); font-size: 7.6pt; line-height: 1.4; color: var(--inchiostro); max-height: 10mm; overflow: hidden; }

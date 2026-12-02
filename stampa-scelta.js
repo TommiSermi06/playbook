@@ -264,6 +264,10 @@ function apriSchedaStampa(id) {
     { id: "difesa", testo: "Tutta la difesa", n: conta("difesa") },
     ...(conta("speciali") ? [{ id: "speciali", testo: "Tutti gli special teams", n: conta("speciali") }] : []),
     { id: "tutto", testo: `Tutto «${playbookCorrente.nome}»`, n: tutti.length },
+    // I piani partita (piani.js)
+    ...(((Playbook.trova(playbookCorrente.id) || playbookCorrente).piani) || [])
+      .slice().sort((a, b) => (b.data || "").localeCompare(a.data || ""))
+      .map((p) => ({ id: "piano:" + p.id, testo: `📋 Piano ${Piani.titoloPiano(p)}`, n: Piani.schemiDelPiano(p).length })),
   ];
   if (!scelte.find((s) => s.id === opzioniStampa.cosa && s.n)) {
     opzioniStampa.cosa = (scelte.find((s) => s.n) || scelte[scelte.length - 1]).id;

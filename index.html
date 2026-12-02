@@ -24,10 +24,10 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=0.62">
-  <link rel="stylesheet" href="quiz.css?v=0.62">
-  <link rel="stylesheet" href="partite.css?v=0.62">
-  <link rel="stylesheet" href="riunione.css?v=0.62">
+  <link rel="stylesheet" href="style.css?v=0.63">
+  <link rel="stylesheet" href="quiz.css?v=0.63">
+  <link rel="stylesheet" href="partite.css?v=0.63">
+  <link rel="stylesheet" href="riunione.css?v=0.63">
 </head>
 <body>
   <!-- ======================================================================
@@ -66,7 +66,10 @@
       </button>
       <button type="button" class="btn-proposte laterale-proposte" id="btn-proposte-laterale" hidden>📥 <span id="testo-proposte-laterale"></span></button>
       <div class="playbook-attivo">
-        <span class="nome-playbook" id="nome-playbook"></span>
+        <span class="riga-nome-playbook">
+          <span class="nome-playbook" id="nome-playbook"></span>
+          <button type="button" class="btn-menu-playbook" id="btn-menu-playbook" title="Piani partita, depth chart, partite, quiz, condivisione…" aria-label="Altro">⋯</button>
+        </span>
         <span class="badge-formato" id="badge-playbook"></span>
         <span class="badge-vista">👁 Sola lettura · condiviso dal coach</span>
         <span class="badge-staff" id="badge-staff" hidden></span>
@@ -103,7 +106,7 @@
         <span class="stato-sync" id="stato-sync" title=""></span>
         <button class="btn-link" id="btn-esci">Esci</button>
       </div>
-      <p class="versione" id="versione">Versione 0.62<button type="button" class="btn-tema btn-tema-laterale">☀️ Tema chiaro</button></p>
+      <p class="versione" id="versione">Versione 0.63<button type="button" class="btn-tema btn-tema-laterale">☀️ Tema chiaro</button></p>
     </aside>
 
     <!-- ============ COLONNA 2: il campo ============ -->
@@ -645,53 +648,54 @@
   <div class="toast" id="toast" hidden></div>
 
   <!-- Ordine importante: configurazione e librerie, poi i dati, poi l'interfaccia -->
-  <script src="tema.js?v=0.62"></script>
-  <script src="filigrana.js?v=0.62"></script>
-  <script src="pedine.js?v=0.62"></script>
-  <script src="depth.js?v=0.62"></script>
-  <script src="linea.js?v=0.62"></script>
-  <script src="config.js?v=0.62"></script>
+  <script src="tema.js?v=0.63"></script>
+  <script src="filigrana.js?v=0.63"></script>
+  <script src="pedine.js?v=0.63"></script>
+  <script src="depth.js?v=0.63"></script>
+  <script src="linea.js?v=0.63"></script>
+  <script src="config.js?v=0.63"></script>
   <script src="lib/supabase.js"></script>
-  <script src="formazioni.js?v=0.62"></script>
-  <script src="regole.js?v=0.62"></script>
-  <script src="cloud.js?v=0.62"></script>
-  <script src="dati.js?v=0.62"></script>
-  <script src="formazioni-personali.js?v=0.62"></script>
-  <script src="app.js?v=0.62"></script>
-  <script src="tracce.js?v=0.62"></script>
-  <script src="avversari.js?v=0.62"></script>
-  <script src="annotazioni.js?v=0.62"></script>
-  <script src="animazione.js?v=0.62"></script>
-  <script src="costruttore.js?v=0.62"></script>
-  <script src="lucchetto.js?v=0.62"></script>
-  <script src="stampa.js?v=0.62"></script>
-  <script src="partita.js?v=0.62"></script>
-  <script src="stampa-scelta.js?v=0.62"></script>
-  <script src="colori-formazioni.js?v=0.62"></script>
-  <script src="playbook.js?v=0.62"></script>
-  <script src="squadra.js?v=0.62"></script>
-  <script src="avversari-ui.js?v=0.62"></script>
-  <script src="uomo.js?v=0.62"></script>
-  <script src="versioni.js?v=0.62"></script>
-  <script src="depth-pc.js?v=0.62"></script>
-  <script src="depth-stampa.js?v=0.62"></script>
-  <script src="linea-pc.js?v=0.62"></script>
-  <script src="riunione.js?v=0.62"></script>
-  <script src="note-campo.js?v=0.62"></script>
-  <script src="selezione.js?v=0.62"></script>
-  <script src="categorie.js?v=0.62"></script>
-  <script src="speciali.js?v=0.62"></script>
-  <script src="riordino.js?v=0.62"></script>
-  <script src="sezioni.js?v=0.62"></script>
-  <script src="libreria.js?v=0.62"></script>
-  <script src="assistente.js?v=0.62"></script>
-  <script src="quiz.js?v=0.62"></script>
-  <script src="partite.js?v=0.62"></script>
-  <script src="partite-pc.js?v=0.62"></script>
-  <script src="foglio-partita.js?v=0.62"></script>
-  <script src="condivisione.js?v=0.62"></script>
-  <script src="proposte.js?v=0.62"></script>
-  <script src="accesso.js?v=0.62"></script>
-  <script src="aggiornamento.js?v=0.62"></script>
+  <script src="formazioni.js?v=0.63"></script>
+  <script src="regole.js?v=0.63"></script>
+  <script src="cloud.js?v=0.63"></script>
+  <script src="dati.js?v=0.63"></script>
+  <script src="formazioni-personali.js?v=0.63"></script>
+  <script src="app.js?v=0.63"></script>
+  <script src="tracce.js?v=0.63"></script>
+  <script src="avversari.js?v=0.63"></script>
+  <script src="annotazioni.js?v=0.63"></script>
+  <script src="animazione.js?v=0.63"></script>
+  <script src="costruttore.js?v=0.63"></script>
+  <script src="lucchetto.js?v=0.63"></script>
+  <script src="stampa.js?v=0.63"></script>
+  <script src="partita.js?v=0.63"></script>
+  <script src="stampa-scelta.js?v=0.63"></script>
+  <script src="colori-formazioni.js?v=0.63"></script>
+  <script src="playbook.js?v=0.63"></script>
+  <script src="squadra.js?v=0.63"></script>
+  <script src="avversari-ui.js?v=0.63"></script>
+  <script src="uomo.js?v=0.63"></script>
+  <script src="versioni.js?v=0.63"></script>
+  <script src="depth-pc.js?v=0.63"></script>
+  <script src="depth-stampa.js?v=0.63"></script>
+  <script src="linea-pc.js?v=0.63"></script>
+  <script src="piani.js?v=0.63"></script>
+  <script src="riunione.js?v=0.63"></script>
+  <script src="note-campo.js?v=0.63"></script>
+  <script src="selezione.js?v=0.63"></script>
+  <script src="categorie.js?v=0.63"></script>
+  <script src="speciali.js?v=0.63"></script>
+  <script src="riordino.js?v=0.63"></script>
+  <script src="sezioni.js?v=0.63"></script>
+  <script src="libreria.js?v=0.63"></script>
+  <script src="assistente.js?v=0.63"></script>
+  <script src="quiz.js?v=0.63"></script>
+  <script src="partite.js?v=0.63"></script>
+  <script src="partite-pc.js?v=0.63"></script>
+  <script src="foglio-partita.js?v=0.63"></script>
+  <script src="condivisione.js?v=0.63"></script>
+  <script src="proposte.js?v=0.63"></script>
+  <script src="accesso.js?v=0.63"></script>
+  <script src="aggiornamento.js?v=0.63"></script>
 </body>
 </html>

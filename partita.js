@@ -250,6 +250,9 @@ const CALLSHEET = { altezzaColonna: 160, testa: 7, riga: 7.2, rigaConSchema: 17,
 /* I riquadri del call sheet: per situazione (1° & 10, Red zone…),
    per categoria (Corsa, Passaggio…) o per formazione. */
 function riquadriCallSheet(schemi, opzioni) {
+  // Piano partita (piani.js): i riquadri sono le sue sezioni, nel suo ordine
+  const piano = typeof Piani !== "undefined" ? Piani.daCosa(opzioni.cosa) : null;
+  if (piano) return Piani.riquadri(piano, schemi);
   const gruppi = opzioni.gruppiCallsheet || "situazione";
   let riquadri;
   if (gruppi === "categoria") {
@@ -290,9 +293,12 @@ function costruisciCallSheet(opzioni, contenitore) {
   // In A3 il foglio è più grande: più colonne e colonne più alte (stessa grandezza del testo)
   const a3 = opzioni.carta === "A3";
   // (solo testo in A3: 5 colonne con il testo più grande, da leggere a bordo campo)
-  const C = a3
+  const piano = typeof Piani !== "undefined" ? Piani.daCosa(opzioni.cosa) : null;
+  const noteAvversario = piano ? Piani.testoNote(piano) : "";
+  let C = a3
     ? { ...CALLSHEET, altezzaColonna: 250, testa: opzioni.miniSchemi ? CALLSHEET.testa : 9.5, riga: 9.4 }
     : CALLSHEET;
+  if (noteAvversario) C = { ...C, altezzaColonna: C.altezzaColonna - 12 }; // spazio per le note sull'avversario
   const altezzaRiga = opzioni.miniSchemi ? C.rigaConSchema : C.riga;
   const colonnePerPagina = opzioni.miniSchemi ? (a3 ? 5 : 3) : (a3 ? 5 : 4);
   /* Fascia "Note" con le righe, larga quanto il foglio, in fondo all'ultima
@@ -340,7 +346,8 @@ function costruisciCallSheet(opzioni, contenitore) {
   for (let i = 0; i < colonne.length; i += colonnePerPagina) pagine.push(colonne.slice(i, i + colonnePerPagina));
   pagine.forEach((gruppo, p) => {
     const pag = elemento("section", "pagina-stampa pagina-callsheet" + (a3 ? " a3" : ""));
-    pag.appendChild(intestazione(`${playbookCorrente.nome} · Call sheet`, p + 1, pagine.length));
+    pag.appendChild(intestazione(piano ? `Call sheet · Piano ${Piani.titoloPiano(piano)}` : `${playbookCorrente.nome} · Call sheet`, p + 1, pagine.length));
+    if (noteAvversario) pag.appendChild(elemento("p", "callsheet-avversario", noteAvversario));
     const griglia = elemento("div", "griglia-callsheet");
     griglia.style.setProperty("--colonne", colonnePerPagina);
     gruppo.forEach((colonna) => {

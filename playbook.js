@@ -318,6 +318,7 @@ function apriMenuScheda(bottone, pb) {
     ["Apri", () => apriPlaybook(pb.id)],
     ["Duplica (una copia tutta mia)", () => duplicaPlaybook(pb)],
     ["Partite e statistiche…", () => PartitePC.apri(pb)],
+    ["Piani partita…", () => Piani.apri(pb)],
     ["Depth chart…", () => DepthPC.apri(pb)],
     ["Quiz dei giocatori…", () => apriQuiz(pb)],
     ["Esporta (copia di sicurezza)", () => esportaPlaybook(pb)],
@@ -327,6 +328,7 @@ function apriMenuScheda(bottone, pb) {
     ["Rinomina…", () => apriFoglioPlaybook(pb)],
     ["Condividi e co-allenatori…", () => apriFoglioCondividi(pb)],
     ["Partite e statistiche…", () => PartitePC.apri(pb)],
+    ["Piani partita…", () => Piani.apri(pb)],
     ["Depth chart…", () => DepthPC.apri(pb)],
     ["Quiz dei giocatori…", () => apriQuiz(pb)],
     ["Duplica", () => duplicaPlaybook(pb)],
@@ -345,7 +347,7 @@ function apriMenuScheda(bottone, pb) {
   document.body.appendChild(menu);
   const r = bottone.getBoundingClientRect();
   menu.style.top = r.bottom + 6 + "px";
-  menu.style.left = Math.min(innerWidth - menu.offsetWidth - 12, r.right - menu.offsetWidth) + "px";
+  menu.style.left = Math.max(12, Math.min(innerWidth - menu.offsetWidth - 12, r.right - menu.offsetWidth)) + "px";
   requestAnimationFrame(() => menu.classList.add("visibile"));
 }
 function chiudiMenuScheda() {
@@ -353,7 +355,7 @@ function chiudiMenuScheda() {
   if (m) m.remove();
 }
 document.addEventListener("pointerdown", (e) => {
-  if (!e.target.closest("#menu-scheda") && !e.target.closest(".scheda-altro")) chiudiMenuScheda();
+  if (!e.target.closest("#menu-scheda") && !e.target.closest(".scheda-altro") && !e.target.closest("#btn-menu-playbook")) chiudiMenuScheda();
 });
 
 /* ---------- Aprire un playbook ---------- */
@@ -821,3 +823,10 @@ function dopoModificaRuoli() {
   if (playbookCorrente) mostraElenco();
   if (!$("#home").hidden) disegnaHome();
 }
+
+// ⋯ accanto al nome del playbook aperto: lo stesso menu della scheda
+$("#btn-menu-playbook").addEventListener("click", (e) => {
+  e.stopPropagation();
+  if ($("#menu-scheda")) { chiudiMenuScheda(); return; }
+  if (playbookCorrente) apriMenuScheda(e.currentTarget, Playbook.trova(playbookCorrente.id) || playbookCorrente);
+});

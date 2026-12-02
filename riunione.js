@@ -159,14 +159,25 @@ const Riunione = (() => {
     return lista.filter((s) => (s.giocatori || []).length);
   }
 
-  function apri() {
+  /* Apre la riunione. Senza opzioni: gli schemi dell'elenco. Con
+     { schemi: [{ schema, etichetta }], titolo }: una lista data (es. un
+     piano partita, piani.js), con l'etichetta della sezione sopra lo schema. */
+  let etichette = [];
+  function apri(opzioni = {}) {
     if (aperta) return;
     if (typeof salvaInSospeso === "function" && !CODICE_VISTA) salvaInSospeso();
     if (typeof fermaGioco === "function") fermaGioco();
-    elenco = schemiDaPresentare();
+    if (opzioni.schemi) {
+      const voci = opzioni.schemi.filter((v) => (v.schema.giocatori || []).length);
+      elenco = voci.map((v) => v.schema);
+      etichette = voci.map((v) => v.etichetta || "");
+    } else {
+      elenco = schemiDaPresentare();
+      etichette = [];
+    }
     if (!elenco.length) { mostraAvviso("Niente da presentare: questo elenco non ha schemi con giocatori"); return; }
     if (!box) costruisci();
-    indice = Math.max(0, schemaCorrente ? elenco.findIndex((s) => s.id === schemaCorrente.id) : 0);
+    indice = opzioni.schemi ? 0 : Math.max(0, schemaCorrente ? elenco.findIndex((s) => s.id === schemaCorrente.id) : 0);
     disegni = new Map();
     copie = new Map();
     cambiati = new Set();
@@ -230,6 +241,7 @@ const Riunione = (() => {
     $r(".riunione-titolo").textContent = (s.chiamata ? `${s.chiamata} · ` : "") + (s.nome || "Senza nome");
     const cat = typeof categoriaDi === "function" ? categoriaDi(s) : null;
     $r(".riunione-sotto").textContent = [
+      etichette[indice] ? `📋 ${etichette[indice]}` : "",
       unita ? `Special teams · ${unita.nome}` : NOMI_LATO[s.lato],
       nomeFormazione(s),
       cat && !unita ? `${cat.icona} ${cat.nome}` : "",

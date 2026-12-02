@@ -259,6 +259,9 @@ function impostaSegmentato(selettore, valore) {
 
 // Ordine di stampa: quello del playbook (come nell'elenco), prima l'attacco poi la difesa
 function schemiDaStampare(cosa) {
+  // Un piano partita (piani.js): i suoi schemi, nel suo ordine
+  const piano = typeof Piani !== "undefined" ? Piani.daCosa(cosa) : null;
+  if (piano) return Piani.schemiDelPiano(piano);
   let schemi = schemiDelPlaybook();
   if (cosa === "schema" && schemaCorrente) schemi = [Dati.trova(schemaCorrente.id)];
   else if (ORDINE_LATI.includes(cosa)) schemi = schemi.filter((s) => s.lato === cosa);
@@ -267,6 +270,8 @@ function schemiDaStampare(cosa) {
 
 function titoloStampa(cosa, schemi) {
   const nome = playbookCorrente ? playbookCorrente.nome : "Playbook";
+  const piano = typeof Piani !== "undefined" ? Piani.daCosa(cosa) : null;
+  if (piano) return `${nome} · Piano ${Piani.titoloPiano(piano)}`;
   if (cosa === "schema") return schemi[0].nome || "Schema";
   if (cosa === "attacco") return `${nome} · Attacco`;
   if (cosa === "difesa") return `${nome} · Difesa`;

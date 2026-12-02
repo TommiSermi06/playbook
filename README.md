@@ -3,6 +3,13 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.63 — piani partita (attacco)
+
+- **📋 Piani partita** (`piani.js`): menu ⋯ del playbook (anche il nuovo ⋯ accanto al nome del playbook aperto) → «Piani partita…». Un piano per partita (avversario e data), da zero o copiando un piano precedente; sta nel playbook (`pb.piani`), lo modifica il proprietario
+- Schermata a tre colonne: **gli schemi d'attacco** (ricerca, categoria, formazione; accanto la riuscita in stagione e «vs» contro questo avversario dalle partite segnate; ✓ se già nel piano), **le sezioni del piano** (Apertura, 1° & 10, 2° & corto/lungo, 3° & corto/medio/lungo, Red zone, Goal line, 2 minuti + sezioni tue): si trascinano gli schemi dentro e si riordinano, ＋ aggiunge alla sezione evidenziata, ✕ toglie, «✨ Suggerisci» riempie la sezione con gli schemi di quella situazione che hanno funzionato di più; **le note sull'avversario** (fronte, coperture, blitz, giocatori da tenere d'occhio, altre note)
+- **Stampa dal piano**: in «Cosa stampare» compaiono i piani: il call sheet usa le sezioni del piano come riquadri (nel suo ordine) con le note sull'avversario in testa; wristband, griglia e playbook stampano gli schemi del piano
+- **📽 Presenta**: la riunione con gli schemi del piano, sezione per sezione (la sezione è scritta sopra lo schema)
+
 ## Versione 0.62 — compiti della linea e protezioni
 
 - **Pannello «Linea»** nell'editor (schemi d'attacco, `linea-pc.js`): una riga per ogni uomo di linea con la **regola** da un elenco (Zone ←/→, Base, Down, Doppio, Combo, Secondo livello, Reach, Pull ←/→, Trap, Kick out, Cut off, Pass pro, Slide ←/→, Man, Check & release, Screen, Altro) e una **nota** libera; «＋ Compito a un altro giocatore» per TE, RB, FB che bloccano. Ctrl+Z annulla
@@ -442,6 +449,7 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `depth-stampa.js` — depth chart da stampare (galleria di stampa)
 - `linea.js` — compiti di blocco della linea: regole, protezioni, sigle sotto le pedine (computer, telefono, stampa)
 - `linea-pc.js` — pannello «Linea» dell'editor, finestra «Protezioni» e foglio della OL da stampare
+- `piani.js` — piani partita: sezioni per situazione, suggerimenti dalle partite, note sull'avversario, stampa e riunione dal piano
 - `riunione.js` / `riunione.css` — modalità riunione: schermo intero per il proiettore con lavagna e puntatore laser
 - `depth.js` — depth chart: rosa, posti delle pedine, chi va su ogni pedina e vista titolari/riserve (computer, telefono, stampa)
 - `depth-pc.js` — finestra del depth chart sul computer e pulsante 👥 nell'editor
