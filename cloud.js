@@ -155,6 +155,40 @@ const Cloud = {
     if (error) throw new Error(traduciErrore(error));
   },
 
+  /* ---------------- Cronologia degli schemi (versioni.sql) ----------------
+     Le versioni automatiche le crea il database da solo (trigger su
+     «schemi»); da qui si leggono e si fissano quelle con un nome. */
+  async versioniSchema(idSchema) {
+    const { data, error } = await this.client.from("schemi_versioni")
+      .select("id, dati, nome, fissata, creato")
+      .eq("schema_id", idSchema).order("creato", { ascending: false }).limit(120);
+    if (error) throw new Error(traduciErrore(error));
+    return data;
+  },
+
+  async salvaVersione(schema, { nome = null, fissata = false } = {}) {
+    const { data, error } = await this.client.from("schemi_versioni").insert({
+      schema_id: schema.id,
+      utente: Playbook.proprietarioDi(schema.playbook) || this.utente.id,
+      playbook: schema.playbook || null,
+      dati: schema,
+      nome: nome ? nome.slice(0, 80) : null,
+      fissata,
+    }).select("id, dati, nome, fissata, creato").single();
+    if (error) throw new Error(traduciErrore(error));
+    return data;
+  },
+
+  async aggiornaVersione(id, campi) {
+    const { error } = await this.client.from("schemi_versioni").update(campi).eq("id", id);
+    if (error) throw new Error(traduciErrore(error));
+  },
+
+  async eliminaVersione(id) {
+    const { error } = await this.client.from("schemi_versioni").delete().eq("id", id);
+    if (error) throw new Error(traduciErrore(error));
+  },
+
   /* ---------------- Tabelle "semplici" (es. playbook) ----------------
      Ogni riga: id, utente, dati (JSON), modificato. */
   async scaricaRighe(tabella) {
@@ -448,6 +482,8 @@ function traduciErrore(errore) {
   if (/collaboratori_pkey/i.test(m)) return "Questa email è già stata invitata.";
   if (/relation .*partite|public\.partite|table .*partite/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))
     return "Manca un passaggio su Supabase: esegui lo script «partite.sql» nell'SQL Editor.";
+  if (/schemi_versioni/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))
+    return "Manca un passaggio su Supabase: esegui lo script «versioni.sql» nell'SQL Editor.";
   if (/quiz_risultati|salva_quiz/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))
     return "Manca un passaggio su Supabase: esegui lo script «quiz.sql» nell'SQL Editor.";
   if (/condivisioni|playbook_condiviso/i.test(m) && /does not exist|Could not find|schema cache/i.test(m))

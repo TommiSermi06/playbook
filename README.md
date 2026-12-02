@@ -3,6 +3,13 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.56 — cronologia delle versioni di uno schema
+
+- **Cronologia versioni** (`versioni.js`): pannello dello schema → «Cronologia versioni…». A sinistra «Adesso», le versioni 📌 fissate e quelle automatiche divise per giorno; a destra l'anteprima del campo e cosa cambia rispetto ad adesso (giocatori spostati, tracce, nome, note…). «↩︎ Ripristina questa versione» la riporta nell'editor (Ctrl+Z o «Annulla» nell'avviso tornano indietro); prima del ripristino lo stato di adesso resta in cronologia come «Prima del ripristino». Frecce ↑↓ per scorrere le versioni
+- Versioni **automatiche**: le crea il database da solo (trigger su `schemi`): com'era lo schema all'inizio di ogni sessione di modifiche, al massimo una ogni 10 minuti, le ultime 50 per schema. Anche uno schema eliminato lascia la sua ultima versione
+- Versioni **fissate**: «📌 Fissa questa versione…» con un nome («Prima della partita con i Rhinos»); non si cancellano mai da sole. Si possono rinominare o «sfissare»
+- Permessi: le vede tutto lo staff; fissano e ripristinano il proprietario e chi ha «modifica» (con «solo proposte» il ripristino diventa una bozza); le elimina solo il proprietario. Online: `supabase/versioni.sql` (da lanciare una volta)
+
 ## Versione 0.55 — difesa: zone su misura, marcatura a uomo, attacco avversario come i tuoi
 
 - **Zone su misura**: selezionando un difensore con una zona compaiono due maniglie gialle sull'ovale, a destra (larghezza) e in alto (altezza): si trascinano per allargare o stringere l'area (Maiusc: a mezze yarde). La misura resta nello schema (`traccia.zona = { rx, ry }`) e si vede anche sul telefono e in stampa
@@ -389,7 +396,9 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `supabase/quiz.sql` — risultati del quiz (da lanciare una volta nell'SQL Editor)
 - `partite.js`, `partite.css` — partite segnate in gara: catena down/distanza, statistiche, consigli, report; `mobile/gara.js` la gara dal telefono; `partite-pc.js` il report sul computer
 - `supabase/partite.sql` — partite online (da lanciare una volta nell'SQL Editor)
+- `supabase/versioni.sql` — cronologia degli schemi: tabella `schemi_versioni` e trigger che salva la versione precedente (da lanciare una volta)
 - `foglio-partita.js` — foglio partita da stampare e «Aggiungi dal foglio» (dal testo alla partita)
 - `uomo.js` — marcatura a uomo: collega un difensore alla pedina avversaria che marca
+- `versioni.js` — cronologia delle versioni di uno schema: anteprima, differenze, ripristino, versioni fissate
 - `lib/` — librerie Supabase e pdf.js (incluse, senza CDN)
 - `app.js` — disegno del campo, trascinamento, schermate
