@@ -3,6 +3,16 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.67 — scouting: analisi automatica del video
+
+- **🤖 Analizza il video da solo** (`scouting-auto.js`, nello scouting col video caricato sul computer; gratis, tutto nel browser):
+  1. **scansione**: il video scorre veloce senza audio e l'app trova ogni snap (giocatori fermi → tutti si muovono insieme), con le soglie adattate a ogni video
+  2. **due clic, una volta sola**: un giocatore della difesa e uno dell'attacco sul primo fotogramma (i colori delle maglie); «Mostrami un'altra azione» se non si vede bene
+  3. **lettura** del fotogramma prima di ogni snap: prato, giocatori per colore, linea di scrimmage (la direzione del campo la trova da sola), poi **fronte** (uomini sulla linea e al secondo livello, es. 4-3), **safety alte** (0 → di solito Cover 0, 1 → Cover 1/3, 2 → Cover 2/4) e uomini **nel box**; la fiducia di ogni lettura (in giallo quelle da controllare)
+  4. **revisione**: miniatura con la lettura disegnata (linea in rosso, secondo livello arancione, safety alte azzurre, larghi viola), ▶ per vedere l'azione, correzioni, down/distanza e zona facoltativi; «✓ Salva» le aggiunge allo scouting. Il lavoro a metà resta: «🤖 Riprendi la revisione»
+- Pensata per riprese dall'alto e campo largo (end zone o tribuna alta, come Hudl). Down e distanza dal video non si leggono
+- Il report conta anche **safety alte** e **box medio** (frasi e colonna); nello scouting a mano c'è il chip «Safety alte». Il piano partita, se le coperture vere mancano, le stima dalle safety alte per «✨ Suggerisci»
+
 ## Versione 0.66 — lavagna d'accesso con PIN e Face ID
 
 - **Lavagna d'accesso** (`blocco.js` + `blocco.css`, computer e telefono): dopo l'animazione di caricamento compare una lavagna con la cornice di legno, uno schema che si disegna a gesso e al centro solo il riquadro della squadra (logo e nome, scritto a gesso). Toccandolo:
@@ -479,6 +489,7 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `scouting.js` — scouting dell'avversario: difese, tendenze, video sul computer (VideoLocali)
 - `scouting-pc.js` — finestra dello scouting, «Funziona contro» e tabella «Cosa batte cosa»
 - `blocco.js` / `blocco.css` — lavagna d'accesso: PIN e Face ID / Touch ID su questo dispositivo (computer e telefono)
+- `scouting-auto.js` — analisi automatica del video dello scouting: snap, lettura dello schieramento, revisione
 - `riunione.js` / `riunione.css` — modalità riunione: schermo intero per il proiettore con lavagna e puntatore laser
 - `depth.js` — depth chart: rosa, posti delle pedine, chi va su ogni pedina e vista titolari/riserve (computer, telefono, stampa)
 - `depth-pc.js` — finestra del depth chart sul computer e pulsante 👥 nell'editor

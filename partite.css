@@ -427,3 +427,38 @@ button.scout-tempo { cursor: pointer; color: var(--accento); }
 .scout-video { position: sticky; top: -4px; z-index: 3; padding-bottom: 6px; background: var(--sfondo-grigio); }
 .scout-player { max-height: 40vh; }
 .scout-video-righe > .piani-mini { align-self: flex-start; }
+
+/* ---------- Analisi automatica del video (scouting-auto.js) ---------- */
+.scout-auto-btn { align-self: flex-start; padding: 9px 16px; font-size: 14px; }
+.scout-auto-segno { color: var(--accento) !important; }
+.auto-foglio .quiz-corpo { display: flex; flex-direction: column; gap: 10px; }
+.auto-barra { height: 10px; border-radius: 5px; background: var(--sfondo-grigio); overflow: hidden; max-width: 520px; }
+.auto-barra span { display: block; height: 100%; width: 0; background: var(--accento); transition: width 0.2s; }
+.auto-passi { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.auto-passi li { color: var(--testo-secondario); }
+.auto-passi li.attivo { color: var(--testo); font-weight: 700; }
+.auto-passi li.fatto { text-decoration: line-through; }
+.auto-calibra { position: relative; align-self: flex-start; max-width: 100%; }
+.auto-fotogramma { display: block; max-width: 100%; max-height: 60vh; border-radius: 10px; cursor: crosshair; }
+.auto-segno { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; border: 2px solid #fff; pointer-events: none; }
+.auto-segno.difesa { background: #E2B400; color: #1A1205; }
+.auto-segno.attacco { background: #D7263D; }
+.auto-testa { display: flex; flex-direction: column; gap: 4px; }
+.auto-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 600px), 1fr)); gap: 10px; }
+.auto-scheda { display: grid; grid-template-columns: 300px 1fr; gap: 12px; padding: 10px; border-radius: 12px; background: var(--sfondo-grigio); border: 1px solid transparent; }
+.auto-scheda.dubbia { border-color: rgba(226, 180, 0, 0.7); }
+.auto-mini { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.auto-mini img, .auto-clip { width: 100%; border-radius: 8px; display: block; background: #000; }
+.auto-guarda { align-self: flex-start; padding: 4px 10px; border: 0; border-radius: 8px; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--accento); background: var(--sfondo-card); }
+.auto-campi { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.auto-campi strong { font-size: 14px; }
+.auto-campo { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; font-size: 13px; color: var(--testo-secondario); }
+.auto-campo select, .auto-campo input { min-width: 0; font: inherit; font-size: 13.5px; color: var(--testo); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--separatore); background: var(--sfondo-card); }
+.auto-dd { display: flex; gap: 6px; }
+.auto-dd select { width: 70px; }
+.auto-dd input { width: 70px; }
+.auto-seg { display: flex; gap: 4px; }
+.auto-seg-b { min-width: 38px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--separatore); cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; color: var(--testo); background: var(--sfondo-card); }
+.auto-seg-b.attivo { background: var(--accento); border-color: var(--accento); color: var(--testo-su-accento); }
+.auto-campi .quiz-link { margin-top: 2px; align-self: flex-start; font-size: 12.5px; }
+@media (max-width: 700px) { .auto-scheda { grid-template-columns: 1fr; } }

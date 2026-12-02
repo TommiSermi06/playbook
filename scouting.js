@@ -172,8 +172,10 @@ const Scout = (() => {
 
   // Distribuzione di un gruppo di azioni
   function distribuzione(azioni) {
-    const d = { n: azioni.length, cop: new Map(), copN: 0, blitz: 0, pressN: 0, fronti: new Map(), frontiN: 0, azioni };
+    const d = { n: azioni.length, cop: new Map(), copN: 0, blitz: 0, pressN: 0, fronti: new Map(), frontiN: 0, gusci: new Map(), gusciN: 0, boxTot: 0, boxN: 0, azioni };
     for (const a of azioni) {
+      if (a.guscio != null && a.guscio !== "") { d.gusci.set(a.guscio, (d.gusci.get(a.guscio) || 0) + 1); d.gusciN++; }
+      if (a.box != null) { d.boxTot += a.box; d.boxN++; }
       if (a.copertura && a.copertura !== "?") { d.cop.set(a.copertura, (d.cop.get(a.copertura) || 0) + 1); d.copN++; }
       if (a.pressione) { d.pressN++; if (eBlitz(a.pressione)) d.blitz++; }
       if (a.fronte) { d.fronti.set(a.fronte, (d.fronti.get(a.fronte) || 0) + 1); d.frontiN++; }
@@ -203,10 +205,13 @@ const Scout = (() => {
   }
 
   // Una frase per situazione, solo se ci sono abbastanza azioni (almeno 3)
+  const NOMI_GUSCIO = { 0: "nessuna safety alta", 1: "1 safety alta", 2: "2 safety alte" };
   function descrivi(d, { minimo = 3 } = {}) {
     const parti = [];
     const c = prima(d.cop);
     if (c && d.copN >= minimo && c[1] / d.copN >= 0.4) parti.push(`${nomeCopertura(c[0])} nel ${pct(c[1], d.copN)}% (${c[1]}/${d.copN})`);
+    const g = prima(d.gusci);
+    if (g && d.gusciN >= minimo && g[1] / d.gusciN >= 0.5) parti.push(`${NOMI_GUSCIO[g[0]]} nel ${pct(g[1], d.gusciN)}% (${g[1]}/${d.gusciN})`);
     if (d.pressN >= minimo && d.blitz / d.pressN >= 0.35) parti.push(`blitz nel ${pct(d.blitz, d.pressN)}% (${d.blitz}/${d.pressN})`);
     else if (d.pressN >= minimo + 2 && d.blitz === 0) parti.push("mai blitz");
     return parti.join(", ");
@@ -219,6 +224,8 @@ const Scout = (() => {
         f && totale.frontiN >= 3 ? `fronte ${nomeFronte(f[0])} (${pct(f[1], totale.frontiN)}%)` : "",
         c && totale.copN >= 3 ? `${nomeCopertura(c[0])} (${pct(c[1], totale.copN)}%)` : "",
         totale.pressN >= 3 ? `blitz nel ${pct(totale.blitz, totale.pressN)}%` : "",
+        totale.gusciN >= 3 && prima(totale.gusci) ? `${NOMI_GUSCIO[prima(totale.gusci)[0]]} (${pct(prima(totale.gusci)[1], totale.gusciN)}%)` : "",
+        totale.boxN >= 3 ? `box medio ${Math.round((totale.boxTot / totale.boxN) * 10) / 10}` : "",
       ].filter(Boolean).join(", ");
       if (base) out.push({ testo: `Di base: ${base}`, fascia: null });
     }
@@ -239,6 +246,13 @@ const Scout = (() => {
     const q = {};
     if (!d) return q;
     for (const [id, k] of d.cop) q[id] = k / (d.copN || 1);
+    /* Senza la copertura segnata, le safety alte la fanno intuire:
+       1 alta → metà Cover 1 e metà Cover 3; 2 alte → Cover 2 e Cover 4;
+       nessuna → Cover 0. Contano solo se mancano le coperture vere. */
+    if (!d.copN && d.gusciN) {
+      const stima = { 0: { c0: 1 }, 1: { c1: 0.5, c3: 0.5 }, 2: { c2: 0.5, c4: 0.5 } };
+      for (const [g, k] of d.gusci) for (const [id, p] of Object.entries(stima[g] || {})) q[id] = (q[id] || 0) + (k * p) / d.gusciN;
+    }
     if (d.pressN) q.blitz = d.blitz / d.pressN;
     for (const [id, k] of d.fronti) q["f:" + id] = k / (d.frontiN || 1);
     return q;
@@ -271,5 +285,5 @@ const Scout = (() => {
     return c ? { sigla: c.sigla, nome: c.nome } : { sigla: id, nome: id };
   }
 
-  return { normale, ORDINE_FASCE, nomeFascia, video, avversari, fasce, distribuzione, tendenze, quote, bonus, fronti, voce, nomeCopertura, nomeFronte, eBlitz, pct, prima };
+  return { NOMI_GUSCIO, normale, ORDINE_FASCE, nomeFascia, video, avversari, fasce, distribuzione, tendenze, quote, bonus, fronti, voce, nomeCopertura, nomeFronte, eBlitz, pct, prima };
 })();

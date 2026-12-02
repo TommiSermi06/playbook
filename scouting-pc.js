@@ -38,7 +38,7 @@ const ScoutPC = (() => {
     return m ? (+m[1]) * 60 + (+(m[2] || 0)) : null;
   };
   const oggi = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  const formVuota = (tieni = {}) => ({ down: null, distanza: null, zona: tieni.zona || null, fronte: tieni.fronte || null, copertura: null, pressione: null, contro: tieni.contro || null, nota: "", minuto: "" });
+  const formVuota = (tieni = {}) => ({ down: null, distanza: null, zona: tieni.zona || null, fronte: tieni.fronte || null, guscio: null, copertura: null, pressione: null, contro: tieni.contro || null, nota: "", minuto: "" });
 
   /* ---------- Finestra ---------- */
   function finestra() {
@@ -258,6 +258,15 @@ const ScoutPC = (() => {
     }
     // File e Hudl
     const righe = el("div", "scout-video-righe");
+    if (qui && puoModificare()) {
+      const r = Partite.trova(rec.id);
+      const inSospeso = r && r.auto && r.auto.righe && r.auto.righe.length;
+      righe.appendChild(bottone(inSospeso ? `🤖 Riprendi la revisione (${r.auto.righe.filter((x) => !x.tolta).length} azioni)` : "🤖 Analizza il video da solo", "quiz-pieno scout-auto-btn", () => {
+        if (player) player.pause();
+        const formato = ((pb() || {}).formato) || "11";
+        ScoutAutoPC.apri(Partite.trova(rec.id), { giocatori: (FORMATI[formato] || FORMATI["11"]).giocatori, alTermine: () => mostra() });
+      }, "Trova da solo ogni azione e legge lo schieramento della difesa prima dello snap"));
+    }
     if (qui) {
       const info = VideoLocali.indice()[rec.id];
       righe.appendChild(el("span", "piani-nota", `💾 ${info.nome} · ${VideoLocali.gb(info.dimensione)} su questo computer`));
@@ -406,6 +415,7 @@ const ScoutPC = (() => {
       gf.querySelector(".scout-chips").insertBefore(b, altro);
     }
     box.appendChild(gf);
+    box.appendChild(gruppo("Safety alte (prima dello snap)", [["0", "Nessuna"], ["1", "1 alta"], ["2", "2 alte"]], "guscio"));
     box.appendChild(gruppo("Copertura", [...DIFESE.coperture.map((c) => [c.id, c.nome]), ["?", "Non chiara"]], "copertura"));
     box.appendChild(gruppo("Pressione", DIFESE.pressioni.map((p) => [p.id, p.nome]), "pressione"));
     box.appendChild(gruppo("Attacco davanti (facoltativo)", DIFESE.attacchi.map((a) => [a.id, a.nome]), "contro"));
@@ -444,10 +454,10 @@ const ScoutPC = (() => {
   function aggiungi() {
     const rec = idVideo && Partite.trova(idVideo);
     if (!rec || !puoModificare()) return;
-    if (!f.fronte && !f.copertura && !f.pressione && !f.nota) { mostraAvviso("Segna almeno fronte, copertura o pressione"); return; }
+    if (!f.fronte && !f.copertura && !f.pressione && !f.guscio && !f.nota) { mostraAvviso("Segna almeno fronte, safety alte, copertura o pressione"); return; }
     const qui = VideoLocali.presente(rec.id) && player && player.src;
     const azione = {
-      down: f.down, distanza: f.distanza, zona: f.zona, fronte: f.fronte, copertura: f.copertura,
+      down: f.down, distanza: f.distanza, zona: f.zona, fronte: f.fronte, guscio: f.guscio, copertura: f.copertura,
       pressione: f.pressione, contro: f.contro, nota: (f.nota || "").trim().slice(0, 120),
     };
     if (modificaId) {
@@ -472,6 +482,8 @@ const ScoutPC = (() => {
     if (a.zona && a.zona !== "campo") parti.push((DIFESE.zone.find((z) => z.id === a.zona) || {}).nome);
     if (a.fronte) parti.push(Scout.nomeFronte(a.fronte));
     if (a.copertura) parti.push(a.copertura === "?" ? "copertura ?" : Scout.nomeCopertura(a.copertura));
+    if (a.guscio != null && a.guscio !== "") parti.push(Scout.NOMI_GUSCIO[a.guscio]);
+    if (a.box != null) parti.push(`box ${a.box}`);
     if (a.pressione) parti.push((DIFESE.pressioni.find((p) => p.id === a.pressione) || {}).nome);
     if (a.contro) parti.push(`vs ${(DIFESE.attacchi.find((x) => x.id === a.contro) || {}).nome}`);
     return parti.join(" · ");
@@ -494,11 +506,12 @@ const ScoutPC = (() => {
       const testi = el("span", "scout-testi");
       testi.appendChild(el("span", "", testoAzione(a) || "—"));
       if (a.nota) testi.appendChild(el("small", "", a.nota));
+      if (a.auto) testi.appendChild(el("small", "scout-auto-segno", a.fiducia === "alta" ? "🤖 letta dall'analisi automatica" : "🤖 letta dall'analisi automatica · da controllare"));
       riga.appendChild(testi);
       if (puoModificare()) {
         riga.appendChild(bottone("✎", "piani-togli", () => {
           modificaId = a.id;
-          f = { down: a.down || null, distanza: a.distanza || null, zona: a.zona || null, fronte: a.fronte || null, copertura: a.copertura || null,
+          f = { down: a.down || null, distanza: a.distanza || null, zona: a.zona || null, fronte: a.fronte || null, guscio: a.guscio ?? null, copertura: a.copertura || null,
             pressione: a.pressione || null, contro: a.contro || null, nota: a.nota || "", minuto: a.t != null ? minuti(a.t) : "" };
           mostra();
         }, "Correggi"));
@@ -594,7 +607,7 @@ const ScoutPC = (() => {
     // Tabella per situazione
     const tab = el("table", "report-tabella scout-tabella");
     const testa = el("tr");
-    for (const x of ["Situazione", "Azioni", "Copertura più usata", "Blitz", "Fronte"]) testa.appendChild(el("th", "", x));
+    for (const x of ["Situazione", "Azioni", "Copertura più usata", "Safety alte", "Blitz", "Fronte"]) testa.appendChild(el("th", "", x));
     tab.appendChild(testa);
     const riga = (nome, d, click) => {
       const tr = el("tr", click ? "cliccabile" : "");
@@ -602,6 +615,8 @@ const ScoutPC = (() => {
       tr.appendChild(el("td", "", nome));
       tr.appendChild(el("td", "", String(d.n)));
       tr.appendChild(el("td", "", c ? `${Scout.nomeCopertura(c[0])} · ${Scout.pct(c[1], d.copN)}%` : "—"));
+      const g = Scout.prima(d.gusci);
+      tr.appendChild(el("td", "", g ? `${g[0]} · ${Scout.pct(g[1], d.gusciN)}%` : "—"));
       tr.appendChild(el("td", "", d.pressN ? `${Scout.pct(d.blitz, d.pressN)}%` : "—"));
       tr.appendChild(el("td", "", fr ? `${Scout.nomeFronte(fr[0])} · ${Scout.pct(fr[1], d.frontiN)}%` : "—"));
       if (click) { tr.title = "Rivedi queste azioni in fila"; tr.addEventListener("click", click); }
@@ -654,8 +669,8 @@ const ScoutPC = (() => {
   function tasti(e) {
     const velo = document.getElementById("scout-pc");
     if (!velo || velo.hidden) return;
-    const sopra = document.getElementById("contro-pc");
-    if (sopra && !sopra.hidden) return; // la tabella «Cosa batte cosa» aperta sopra: i tasti sono suoi
+    // Una finestra aperta sopra («Cosa batte cosa», analisi automatica): i tasti sono suoi
+    if (["contro-pc", "auto-pc"].some((id) => { const x = document.getElementById(id); return x && !x.hidden; })) return;
     e.stopPropagation(); // niente scorciatoie dell'editor sotto
     if (e.defaultPrevented) return; // l'ha già gestito una casella (es. Invio nella nota)
     const scrivendo = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
