@@ -3464,3 +3464,35 @@ html[data-tema="chiaro"] .mister-ombra { background: rgba(0, 0, 0, 0.18); }
 .partite-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .partite-barra .quiz-pieno { padding: 8px 14px; font-size: 14px; }
 .partite-barra .suggerimento { font-size: 12.5px; color: var(--testo-secondario); }
+
+/* ==========================================================================
+   DEPTH CHART DA STAMPARE (depth-stampa.js)
+   ========================================================================== */
+.pagina-depth { padding: 10mm 11mm 7mm; }
+.pagina-depth .pagina-testa { margin-bottom: 4mm; }
+.depth-stampa-corpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; gap: 6mm; align-content: start; }
+.depth-stampa-corpo.colonne-2 { grid-template-columns: 1fr 1fr; }
+.depth-stampa-corpo.colonne-3 { grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+.depth-stampa-gruppo h2 { margin: 0 0 2mm; font-size: 15pt; font-weight: 800; color: var(--inchiostro); letter-spacing: -0.01em; }
+.depth-stampa-tabella { width: 100%; border-collapse: collapse; table-layout: fixed; color: var(--inchiostro); font-size: 10.5pt; }
+.depth-stampa-tabella th {
+  height: 7mm; text-align: left; padding: 0 2mm; font-size: 8pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em;
+  background: var(--inchiostro); color: #fff; border: 0.25mm solid var(--inchiostro);
+}
+.depth-stampa-tabella th:first-child { width: 22%; }
+.depth-stampa-tabella td { height: 8.5mm; padding: 0 2mm; border: 0.25mm solid #9AA3A0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.depth-stampa-tabella td b { font-weight: 800; }
+.depth-stampa-tabella td.titolare { font-weight: 700; background: rgba(0, 0, 0, 0.04); }
+.depth-stampa-ruolo { font-weight: 800; }
+.depth-stampa-reparto td { height: 6mm; padding-top: 2mm; border: 0; border-bottom: 0.4mm solid var(--inchiostro); font-size: 8pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #4A5450; }
+.depth-stampa-gruppo.piccola h2 { font-size: 11pt; }
+.depth-stampa-gruppo.piccola .depth-stampa-tabella { font-size: 8pt; }
+.depth-stampa-gruppo.piccola .depth-stampa-tabella th { font-size: 6.5pt; height: 5.5mm; padding: 0 1mm; }
+.depth-stampa-gruppo.piccola .depth-stampa-tabella td { height: 6mm; padding: 0 1mm; }
+.pagina-depth.orizzontale .depth-stampa-tabella td { height: 7mm; }
+.depth-stampa-tabella.rosa th:nth-child(1) { width: 12mm; }
+.depth-stampa-tabella.rosa th:nth-child(2) { width: 22%; }
+.depth-stampa-tabella.rosa td { white-space: normal; font-size: 9pt; height: 7mm; }
+.depth-stampa-numero { text-align: center; font-weight: 800; }
+.depth-stampa-nome { font-weight: 700; }
+.depth-stampa-piede { margin: 3mm 0 0; font-size: 7pt; color: #69736F; }

@@ -21,6 +21,11 @@
      trascinandolo dal titolo
    - N: note dello schema · G: titolari / riserve / ruoli (depth.js)
    - B: schermo nero · F: schermo intero · Esc: esci
+   - Sul TABLET: si disegna col dito o con la penna (con la Apple Pencil il
+     dito non disegna: puoi appoggiare la mano); due dita che scorrono a
+     destra / sinistra cambiano schema; la barra resta sempre visibile e ha
+     i pulsanti più grandi; nel riquadro degli avversari «Scegli più pedine»
+     e «Togli» fanno quello che sul computer fanno Maiusc e Canc
    ========================================================================== */
 const Riunione = (() => {
   const STRUMENTI = [
@@ -49,6 +54,12 @@ const Riunione = (() => {
   let presa = null;         // pedine avversarie che stai trascinando
   let selAvv = new Set();   // pedine avversarie scelte (Maiusc+clic per sceglierne più di una)
   let storiaAvv = new Map(); // id schema → [ azioni da annullare: { segno } o { avv: json di prima } ]
+  // Tablet
+  const TOCCO = matchMedia("(pointer: coarse)").matches; // schermo da toccare (iPad, tablet)
+  let tocchi = new Map();   // dita appoggiate: pointerId → { x, y } di partenza
+  let gesto = null;         // due dita: { usato } (scorri per cambiare schema)
+  let pennaVista = false;   // con la penna il dito non disegna (appoggio del palmo)
+  let piuPedine = false;    // «Scegli più pedine»: il tocco aggiunge alla scelta (come Maiusc)
 
   const $r = (sel) => box.querySelector(sel);
   function el(tag, classe, testo) {
@@ -164,9 +175,7 @@ const Riunione = (() => {
     aperta = true;
     box.hidden = false;
     document.body.classList.add("in-riunione");
-    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => { /* il browser può rifiutare: va bene anche così */ });
-    }
+    if (!schermoIntero()) entraSchermoIntero();
     $r(".riunione-note").hidden = true;
     $r(".riunione-nero").hidden = true;
     $r(".riunione-avv").hidden = true;
@@ -174,7 +183,9 @@ const Riunione = (() => {
     scegliColore(colore);
     mostra();
     mostraBarra();
-    mostraAvviso("Riunione: ← → per cambiare schema, Spazio per giocarlo, disegna col mouse · Esc per uscire");
+    mostraAvviso(TOCCO
+      ? "Riunione: scorri con due dita per cambiare schema, disegna col dito o con la penna · ✕ Esci per uscire"
+      : "Riunione: ← → per cambiare schema, Spazio per giocarlo, disegna col mouse · Esc per uscire");
   }
 
   function chiudi() {
@@ -185,7 +196,8 @@ const Riunione = (() => {
     document.body.classList.remove("in-riunione");
     cancelAnimationFrame(rafLaser);
     laser = [];
-    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    if (schermoIntero()) esciSchermoIntero();
+    tocchi.clear(); gesto = null; piuPedine = false;
     // Torna all'editor sullo schema dove eri arrivato
     const s = elenco[indice];
     impostaCampo(schemaCorrente);
@@ -243,6 +255,12 @@ const Riunione = (() => {
       const e = $r(`.riunione-svg [data-avversario="${id}"]`);
       if (e) e.classList.add("selezionato");
     }
+    // Nel riquadro: «Togli» (le pedine scelte), per chi non ha la tastiera
+    const togli = $r(".riunione-togli-scelte");
+    if (togli) {
+      togli.hidden = !selAvv.size;
+      togli.textContent = selAvv.size > 1 ? `🗑 Togli le ${selAvv.size} scelte` : "🗑 Togli la pedina scelta";
+    }
   }
 
   function vai(i) {
@@ -276,9 +294,23 @@ const Riunione = (() => {
 
   function commutaNote() { $r(".riunione-note").hidden = !$r(".riunione-note").hidden; aggiornaBarra(); }
   function commutaNero() { $r(".riunione-nero").hidden = !$r(".riunione-nero").hidden; }
+  // Schermo intero (anche Safari su iPad, che usa i nomi «webkit»)
+  const schermoIntero = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function entraSchermoIntero() {
+    const r = document.documentElement;
+    try {
+      const p = r.requestFullscreen ? r.requestFullscreen() : r.webkitRequestFullscreen ? r.webkitRequestFullscreen() : null;
+      if (p && p.catch) p.catch(() => { /* il browser può rifiutare: va bene anche così */ });
+    } catch (e) { /* niente schermo intero: si vede lo stesso */ }
+  }
+  function esciSchermoIntero() {
+    try {
+      const p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen ? document.webkitExitFullscreen() : null;
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* niente */ }
+  }
   function commutaSchermoIntero() {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    if (schermoIntero()) esciSchermoIntero(); else entraSchermoIntero();
   }
 
   function aggiornaBarra() {
@@ -301,6 +333,7 @@ const Riunione = (() => {
     if (!box) return;
     box.classList.remove("barra-nascosta");
     clearTimeout(timerBarra);
+    if (TOCCO) return; // sul tablet la barra resta: senza mouse non si potrebbe richiamare
     timerBarra = setTimeout(() => {
       if (aperta && !$r(".riunione-barra").matches(":hover")) box.classList.add("barra-nascosta");
     }, 2800);
@@ -331,6 +364,18 @@ const Riunione = (() => {
   function inizioSegno(e) {
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
+    if (e.pointerType === "pen") pennaVista = true;
+    if (e.pointerType === "touch") {
+      tocchi.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (tocchi.size >= 2) { // due dita: è un gesto, non un disegno
+        lasciaTratto();
+        if (!gesto) gesto = { usato: false };
+        return;
+      }
+      if (gesto) return;
+      // Con la Apple Pencil il dito non disegna (la mano appoggiata), ma sposta le pedine
+      if (pennaVista && !avversarioSotto(punto(e))) return;
+    }
     $r(".riunione-lavagna").setPointerCapture(e.pointerId);
     const p = punto(e);
     // Su una pedina avversaria: la scegli e la sposti (prima del disegno)
@@ -342,10 +387,13 @@ const Riunione = (() => {
         disegnaSchema(schema());
         return;
       }
-      if (!selAvv.has(a.id)) { selAvv = new Set([a.id]); disegnaSchema(schema()); }
+      // «Scegli più pedine» (tablet): un tocco aggiunge o toglie, trascinando si sposta il gruppo
+      const giaScelta = selAvv.has(a.id);
+      if (piuPedine) { if (!giaScelta) { selAvv.add(a.id); disegnaSchema(schema()); } }
+      else if (!giaScelta) { selAvv = new Set([a.id]); disegnaSchema(schema()); }
       const s = schema();
       presa = {
-        cliccata: a.id, p0: p, mosso: false, prima: JSON.stringify(s.avversari || []),
+        cliccata: a.id, p0: p, mosso: false, togliSeTocco: piuPedine && giaScelta, prima: JSON.stringify(s.avversari || []),
         origini: new Map((s.avversari || []).filter((g) => selAvv.has(g.id)).map((g) => [g.id, { x: g.x, y: g.y }])),
       };
       box.classList.add("sposta-avversario");
@@ -359,6 +407,7 @@ const Riunione = (() => {
   }
 
   function muoviSegno(e) {
+    if (gesto || (e.pointerType === "touch" && tocchi.size > 1)) return;
     if (presa) { spostaPresa(punto(e)); return; }
     if (strumento === "laser") {
       // Il laser segue il mouse anche senza premere (come un vero puntatore)
@@ -377,10 +426,25 @@ const Riunione = (() => {
     disegnaSegno(tratto, true);
   }
 
-  function fineSegno() {
+  function fineSegno(e) {
+    if (e && e.pointerType === "touch" && tocchi.has(e.pointerId)) {
+      const inizio = tocchi.get(e.pointerId);
+      tocchi.delete(e.pointerId);
+      if (gesto) {
+        // Due dita scorse di lato: schema dopo (verso sinistra) o prima (verso destra)
+        const dx = e.clientX - inizio.x, dy = e.clientY - inizio.y;
+        if (!gesto.usato && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          gesto.usato = true;
+          vai(indice + (dx < 0 ? 1 : -1));
+        }
+        if (!tocchi.size) gesto = null;
+        return;
+      }
+    }
     if (presa) {
       if (presa.mosso) ricordaAvv(presa.prima);
-      else if (selAvv.size > 1) { selAvv = new Set([presa.cliccata]); disegnaSchema(schema()); } // clic senza muovere: solo quella
+      else if (presa.togliSeTocco) { selAvv.delete(presa.cliccata); disegnaSchema(schema()); } // tocco su una già scelta: la togli
+      else if (selAvv.size > 1 && !piuPedine) { selAvv = new Set([presa.cliccata]); disegnaSchema(schema()); } // clic senza muovere: solo quella
       presa = null;
       box.classList.remove("sposta-avversario");
       aggiornaBarra();
@@ -402,6 +466,18 @@ const Riunione = (() => {
     }
     tratto = null;
     ridisegnaSegni();
+  }
+
+  // Smette il segno (o lo spostamento) in corso senza tenerlo: è partito un gesto
+  function lasciaTratto() {
+    if (tratto && !tratto.laser) { const g = $r(".riunione-lavagna .segno.in-corso"); if (g) g.remove(); }
+    tratto = null;
+    if (presa) {
+      const s = schema();
+      if (presa.mosso) { s.avversari = JSON.parse(presa.prima); disegnaSchema(s); }
+      presa = null;
+      box.classList.remove("sposta-avversario");
+    }
   }
 
   function ridisegnaSegni() {
@@ -690,6 +766,16 @@ const Riunione = (() => {
     }
     p.appendChild(pedine);
     if (lista.length) {
+      const scelta = el("div", "riunione-avv-azioni");
+      const piu = bottone(piuPedine ? "☑ Scegli più pedine" : "☐ Scegli più pedine",
+        "Tocca le pedine una dopo l'altra per sceglierne più di una e spostarle insieme (come Maiusc+clic)", () => {
+          piuPedine = !piuPedine; mostraPannelloAvv();
+        }, piuPedine ? "attivo" : "");
+      const togli = bottone("🗑 Togli la pedina scelta", "Togli le pedine scelte (Canc)", togliScelte, "riunione-togli-scelte");
+      togli.hidden = !selAvv.size;
+      if (selAvv.size > 1) togli.textContent = `🗑 Togli le ${selAvv.size} scelte`;
+      scelta.append(piu, togli);
+      p.appendChild(scelta);
       const riga = el("div", "riunione-avv-azioni");
       riga.appendChild(bottone(s.avversariNascosti ? "👁 Mostra" : "🙈 Nascondi", "Mostra o nascondi gli avversari", () => {
         s.avversariNascosti = !s.avversariNascosti; mostra();

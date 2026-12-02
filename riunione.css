@@ -99,3 +99,16 @@ body.in-riunione #toast { z-index: 950; bottom: auto; top: 18px; }
 .riunione-avv-pedine .riunione-btn { min-width: 34px; height: 34px; padding: 0 6px; border-radius: 50%; font-size: 12.5px; font-weight: 700; }
 .riunione-avv-pedine .riunione-btn.pedina-avv { background: color-mix(in srgb, var(--colore-ruolo) 40%, transparent); border: 1px solid var(--colore-ruolo); color: #fff; }
 .riunione-avv-pedine .riunione-btn.pedina-avv:hover { background: color-mix(in srgb, var(--colore-ruolo) 65%, transparent); }
+
+/* Tablet: niente zoom o scorrimento della pagina, pulsanti più grandi */
+.riunione { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.riunione-avv select { touch-action: auto; }
+@media (pointer: coarse) {
+  .riunione-btn { min-width: 44px; height: 44px; font-size: 17px; border-radius: 12px; }
+  .riunione-colore { min-width: 32px; width: 32px; height: 32px; }
+  .riunione-barra { gap: 6px; padding: 8px 10px; bottom: max(14px, env(safe-area-inset-bottom)); }
+  .riunione-avv-pedine .riunione-btn { min-width: 42px; height: 42px; font-size: 14px; }
+  .riunione-avv-azioni .riunione-btn { height: 40px; font-size: 15px; }
+  .riunione-avv-chiudi { min-width: 36px; height: 36px; }
+  .riunione-testa { padding-top: max(14px, env(safe-area-inset-top)); }
+}

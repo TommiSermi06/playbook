@@ -3,6 +3,11 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.61 — depth chart da stampare e riunione sul tablet
+
+- **Depth chart da stampare** (`depth-stampa.js`): galleria di stampa → «👥 Depth chart». Stili: «Un foglio per lato» (Attacco, Difesa e un foglio con le unità degli special teams affiancate), «Attacco e difesa insieme» (A4 orizzontale), «Rosa per numero» (ogni giocatore e dove gioca: titolare in grassetto, riserve con 2ª/3ª). Ruoli divisi per reparto, titolari evidenziati; le caselle vuote restano libere da compilare a mano (con il depth chart vuoto esce un modulo con i ruoli dei tuoi schemi)
+- **Riunione sul tablet** (iPad e simili, `riunione.js`): si disegna col dito o con la penna; con la Apple Pencil il dito non disegna più (si può appoggiare la mano) ma sposta ancora le pedine; **due dita** che scorrono a sinistra / destra cambiano schema; barra sempre visibile con pulsanti più grandi; nel riquadro avversari «☐ Scegli più pedine» (tocchi per sceglierle, trascini per spostarle insieme) e «🗑 Togli» al posto di Maiusc e Canc; schermo intero anche su Safari; niente zoom o scorrimento accidentale della pagina
+
 ## Versione 0.60 — riunione: schierare la difesa come nell'editor
 
 - Il riquadro «Difesa avversaria» della riunione **si sposta** trascinandolo dal titolo (⠿) e resta dove lo lasci, anche le volte dopo; ✕ o A per chiuderlo
@@ -426,6 +431,7 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `supabase/versioni.sql` — cronologia degli schemi: tabella `schemi_versioni` e trigger che salva la versione precedente (da lanciare una volta)
 - `foglio-partita.js` — foglio partita da stampare e «Aggiungi dal foglio» (dal testo alla partita)
 - `uomo.js` — marcatura a uomo: collega un difensore alla pedina avversaria che marca
+- `depth-stampa.js` — depth chart da stampare (galleria di stampa)
 - `riunione.js` / `riunione.css` — modalità riunione: schermo intero per il proiettore con lavagna e puntatore laser
 - `depth.js` — depth chart: rosa, posti delle pedine, chi va su ogni pedina e vista titolari/riserve (computer, telefono, stampa)
 - `depth-pc.js` — finestra del depth chart sul computer e pulsante 👥 nell'editor

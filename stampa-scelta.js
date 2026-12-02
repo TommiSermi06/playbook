@@ -72,6 +72,15 @@ const SCHEDE_STAMPA = [
     ],
   },
   {
+    id: "depth-chart", nome: "Depth chart", icona: "👥", tipo: "depth", base: {},
+    descr: "Titolari e riserve per ogni ruolo: da appendere nello spogliatoio o dare allo staff",
+    stili: [
+      { id: "lati", nome: "Un foglio per lato", descr: "Attacco, Difesa e Special teams, grandi", opz: { stileDepth: "lati" } },
+      { id: "insieme", nome: "Attacco e difesa insieme", descr: "Affiancati su un foglio orizzontale", opz: { stileDepth: "insieme" } },
+      { id: "rosa", nome: "Rosa per numero", descr: "Ogni giocatore e dove gioca", opz: { stileDepth: "rosa" } },
+    ],
+  },
+  {
     id: "scout", nome: "Scout cards", icona: "🃏", tipo: "scout", base: {},
     descr: "Carte grandi da mostrare alla scout team in allenamento",
     stili: [
@@ -125,7 +134,7 @@ function limiteAnteprima(opz) {
   if (opz.tipo === "wristband") return opz.wristband === "testo" ? 72 : 36;
   if (opz.tipo === "callsheet") return 45;
   if (opz.tipo === "scout") return opz.scoutPerPagina === 2 ? 2 : 1;
-  if (opz.tipo === "foglio") return 1;
+  if (opz.tipo === "foglio" || opz.tipo === "depth") return 1;
   return opz.perPagina || 4;
 }
 
@@ -322,8 +331,8 @@ function aggiornaOpzioniTipo() {
   $("#opzioni-playbook").hidden = tipo !== "playbook";
   $("#opzioni-wristband").hidden = tipo !== "wristband";
   $("#opzioni-callsheet").hidden = tipo !== "callsheet";
-  $("#blocco-carta").hidden = tipo === "wristband" || tipo === "foglio"; // misura fissa
-  $("#blocco-cosa").hidden = tipo === "foglio"; // il foglio partita ha sempre le chiamate d'attacco
+  $("#blocco-carta").hidden = tipo === "wristband" || tipo === "foglio" || tipo === "depth"; // misura fissa
+  $("#blocco-cosa").hidden = tipo === "foglio" || tipo === "depth"; // il foglio partita ha sempre le chiamate d'attacco, il depth chart tutto il playbook
   const perSituazione = tipo === "callsheet" && (stile.opz.gruppiCallsheet || "situazione") === "situazione";
   $("#riga-senza-situazione").hidden = !perSituazione;
   $("#riga-note-callsheet").hidden = stile.opz.gruppiCallsheet === "griglia";
@@ -335,7 +344,14 @@ function aggiornaOpzioniTipo() {
   info.innerHTML = "";
   info.className = "info-tipo";
   const schemi = schemiDaStampare(cosaScelta());
-  if (tipo === "foglio") {
+  if (tipo === "depth") {
+    const pb = Playbook.trova(playbookCorrente.id) || playbookCorrente;
+    if (Depth.attivo(pb)) info.textContent = `${(pb.rosa || []).length} giocatori in rosa. Le caselle vuote restano libere, da compilare a mano.`;
+    else {
+      info.classList.add("da-fare");
+      info.textContent = "Il depth chart è ancora vuoto: esce un modulo con i ruoli dei tuoi schemi da compilare a mano. Per riempirlo: ⋯ del playbook → «Depth chart…». ";
+    }
+  } else if (tipo === "foglio") {
     const numerati = schemiDelPlaybook().filter((s) => s.lato === "attacco" && s.chiamata).length;
     info.textContent = "3 fogli da 32 righe (96 azioni): l'assistente scrive chiamata, yarde, esito e giocatore. A fine partita: Partite e statistiche → ＋ Aggiungi dal foglio.";
     if (!numerati) {
@@ -413,7 +429,7 @@ $("#foglio-stampa").addEventListener("submit", (e) => {
     return;
   }
   // Si ricordano le scelte (non lo stile del singolo tipo: è in opzioniStampa.stili)
-  const { perInserto, lista, gruppiCallsheet, appunti, scoutPerPagina, capovolta, wristband, miniSchemi, stileFoglio, ...daRicordare } = opz;
+  const { perInserto, lista, gruppiCallsheet, appunti, scoutPerPagina, capovolta, wristband, miniSchemi, stileFoglio, stileDepth, ...daRicordare } = opz;
   opzioniStampa = { ...daRicordare, scheda: schedaStampa.id, stili: opzioniStampa.stili || {} };
   scriviLocale("playbook.opzioni-stampa", opzioniStampa);
   chiudiFoglioStampa();
