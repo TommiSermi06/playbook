@@ -103,6 +103,8 @@ async function scaricaTutto() {
   Stato.profilo = profilo || {};
   salvaCopia();
   inviaInAttesa();
+  // La lavagna d'accesso mostrerà questo logo e questo nome (../blocco.js)
+  Blocco.ricordaSquadra(Cloud.utente, { nome: Stato.profilo.nome_squadra || "", logo: Stato.profilo.logo_url || null });
 }
 
 // Manda online le modifiche fatte senza rete
@@ -260,7 +262,8 @@ $("#form-accesso").addEventListener("submit", async (e) => {
   msg.textContent = "";
   try {
     if (modo === "accedi") {
-      await Cloud.accedi(email, password);
+      const u = await Cloud.accedi(email, password);
+      Blocco.azzeraTentativi(u.id); // con la password si sblocca anche il PIN
       await entra();
     } else if (modo === "registrati") {
       const esito = await Cloud.registrati(email, password);
@@ -294,6 +297,8 @@ async function entra() {
     await scaricaTutto();
     mostraHome();
     controllaProposte();
+    // Una volta: proteggere l'accesso con un PIN e Face ID
+    setTimeout(() => Blocco.proponi(Cloud.utente, () => apriAccessoBlocco(), { dentro: $("#lista-playbook") }), 1200);
   } catch {
     avviso(cEraCopia ? "Senza rete: stai vedendo l'ultima copia" : "Non riesco a scaricare i playbook");
   }
@@ -356,6 +361,11 @@ $("#btn-account").addEventListener("click", () => {
   $("#account-squadra").textContent = Stato.profilo.nome_squadra || "—";
   apriFoglio("#foglio-account");
 });
+// 🔒 PIN e Face ID su questo telefono (../blocco.js)
+function apriAccessoBlocco() {
+  Blocco.apriImpostazioni(Cloud.utente, { squadra: { nome: Stato.profilo.nome_squadra || "", logo: Stato.profilo.logo_url || null } });
+}
+$("#btn-accesso-blocco").addEventListener("click", () => { chiudiFogli(); setTimeout(apriAccessoBlocco, 250); });
 $("#btn-esci").addEventListener("click", async () => {
   await Cloud.esci().catch(() => {});
   location.reload();
@@ -720,9 +730,27 @@ async function avvio() {
   }
 
   const utente = await Cloud.sessione().catch(() => null);
+  // La lavagna con il logo della squadra (../blocco.js): PIN, Face ID o si entra col tocco
+  const qui = Blocco.ultimo();
+  const credenziali = (email) => {
+    impostaModo("accedi");
+    if (email) $("#accesso-email").value = email;
+    vai("schermata-accesso", { sostituisci: true });
+  };
+  if (utente) {
+    Blocco.mostra({
+      utente, squadra: qui && qui.id === utente.id ? qui.squadra : null,
+      alEntrare: () => { $("#avvio").hidden = true; return entra(); },
+      alleCredenziali: () => { $("#avvio").hidden = true; credenziali(utente.email); },
+    });
+    return;
+  }
+  if (qui && Cloud.attivo) {
+    Blocco.mostra({ utente: null, squadra: qui.squadra, alleCredenziali: () => { $("#avvio").hidden = true; credenziali(qui.email); } });
+    return;
+  }
   $("#avvio").hidden = true;
-  if (utente) await entra();
-  else { impostaModo("accedi"); vai("schermata-accesso", { sostituisci: true }); }
+  credenziali();
 }
 
 /* ---------- Tema: automatico (come il telefono), chiaro o scuro ---------- */

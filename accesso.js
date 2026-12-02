@@ -16,6 +16,7 @@ async function avvio() {
   if (Cloud.attivo) {
     Cloud.client.auth.onAuthStateChange((evento) => {
       if (evento === "PASSWORD_RECOVERY") {
+        Blocco.chiudi(); // dal link della mail: prima la nuova password, niente lavagna
         mostraAccesso();
         impostaModo("nuova-password");
       }
@@ -44,8 +45,28 @@ async function avvio() {
     impostaModo("benvenuto");
     return;
   }
-  if (utente && modoAccesso !== "nuova-password") await entra(utente);
-  else mostraAccesso();
+  if (utente && modoAccesso !== "nuova-password") {
+    // La lavagna con il logo della squadra (blocco.js): PIN, Face ID o si entra col tocco
+    const qui = Blocco.ultimo();
+    const squadra = qui && qui.id === utente.id ? qui.squadra : null;
+    Blocco.mostra({ utente, squadra, alEntrare: () => entra(utente), alleCredenziali: () => credenzialiDaBlocco(utente.email) });
+    return;
+  }
+  // Senza sessione: se su questo computer è già entrato un coach, la sua lavagna
+  const ultimo = Blocco.ultimo();
+  if (ultimo && Cloud.attivo) {
+    Blocco.mostra({ utente: null, squadra: ultimo.squadra, alleCredenziali: () => credenzialiDaBlocco(ultimo.email) });
+    return;
+  }
+  mostraAccesso();
+}
+
+// Dalla lavagna a email e password (con l'email già scritta)
+function credenzialiDaBlocco(email) {
+  mostraAccesso();
+  impostaModo("accedi");
+  if (email) $("#accesso-email").value = email;
+  setTimeout(() => (email ? $("#accesso-password") : $("#accesso-email")).focus(), 300);
 }
 
 function mostraAccesso() {
@@ -115,7 +136,9 @@ $("#accesso").addEventListener("submit", async (e) => {
     } else if (modoAccesso === "locale") {
       await entra(Cloud.accediLocale());
     } else if (modoAccesso === "accedi") {
-      await entra(await Cloud.accedi(email, password));
+      const u = await Cloud.accedi(email, password);
+      Blocco.azzeraTentativi(u.id); // con la password si sblocca anche il PIN
+      await entra(u);
     } else if (modoAccesso === "registrati") {
       const esito = await Cloud.registrati(email, password);
       if (esito.daConfermare) {
@@ -171,6 +194,9 @@ async function entra(utente) {
   // Primo accesso: chiediamo nome e logo della squadra
   if (!profilo.nome_squadra && !leggiLocale("playbook.squadra-rimandata." + utente.id)) {
     setTimeout(() => apriFoglioSquadra({ primaVolta: true }), 700);
+  } else {
+    // Poi, una volta: proteggere l'accesso con un PIN (blocco.js)
+    setTimeout(() => Blocco.proponi(utente, () => Blocco.apriImpostazioni(utente, { squadra: { nome: Squadra.nome, logo: Squadra.logo } })), 2500);
   }
 }
 
@@ -185,5 +211,11 @@ $("#btn-esci").addEventListener("click", async () => {
   await Cloud.esci();
   location.reload(); // si riparte puliti dalla schermata di accesso
 });
+
+// 🔒 Accesso: PIN e Face ID / Touch ID su questo computer (blocco.js)
+for (const id of ["#btn-accesso", "#btn-accesso-home"]) {
+  const b = $(id);
+  if (b) b.addEventListener("click", () => Blocco.apriImpostazioni(Cloud.utente, { squadra: { nome: Squadra.nome, logo: Squadra.logo } }));
+}
 
 avvio();

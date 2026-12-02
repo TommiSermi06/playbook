@@ -3,6 +3,17 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.66 — lavagna d'accesso con PIN e Face ID
+
+- **Lavagna d'accesso** (`blocco.js` + `blocco.css`, computer e telefono): dopo l'animazione di caricamento compare una lavagna con la cornice di legno, uno schema che si disegna a gesso e al centro solo il riquadro della squadra (logo e nome, scritto a gesso). Toccandolo:
+  - con un **PIN** su questo dispositivo → tastierino a gesso (sul computer anche dalla tastiera); lo stemma va a sinistra (in verticale: sopra). PIN sbagliato: i pallini «fanno no»; dopo 5 errori si entra solo con email e password (che azzera i tentativi)
+  - con **Face ID / Touch ID / Windows Hello** attivo → parte da solo al tocco (passkey del dispositivo, WebAuthn; nessun dato biometrico esce dal telefono); il PIN resta come riserva
+  - senza PIN → si entra col tocco, come prima
+  - senza sessione → la lavagna dell'ultima squadra entrata su questo dispositivo, poi email e password con l'email già scritta
+  - entrando: l'anello ambra si chiude, una freccia di gesso attraversa la lavagna e la cancella, mentre l'app si carica sotto
+- **🔒 Accesso** (computer: accanto a «Esci»; telefono: Account → «🔒 PIN e Face ID»): imposta, cambia o togli il PIN (4–6 cifre, ripetuto), attiva o togli Face ID / Touch ID, «🔒 Blocca adesso». Vale solo su questo dispositivo; del PIN si salva solo l'impronta (PBKDF2), mai il numero. Dopo il primo ingresso l'app lo propone una volta
+- Il link dei giocatori (sola lettura) non ha la lavagna
+
 ## Versione 0.65 — scouting dell'avversario, «Funziona contro», piano che conosce l'avversario
 
 - **🔎 Scouting avversari** (`scouting.js` + `scouting-pc.js`, menu ⋯ del playbook): per ogni avversario uno o più video osservati. Ogni azione della loro difesa si segna a chip: down e distanza (tasti 1–4), zona (campo aperto, red zone, goal line), fronte (più quelli scritti a mano), copertura (Cover 0, 1, 2, 2-Man, 3, 4, 6, non chiara), pressione (nessun blitz, blitz di LB, di DB, tutti dentro), attacco che avevano davanti (2×2, trips, 2 back, empty, pesante), nota. Invio aggiunge; zona, fronte e attacco restano per l'azione dopo
@@ -467,6 +478,7 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `copia.js` — copia di schemi in un altro playbook
 - `scouting.js` — scouting dell'avversario: difese, tendenze, video sul computer (VideoLocali)
 - `scouting-pc.js` — finestra dello scouting, «Funziona contro» e tabella «Cosa batte cosa»
+- `blocco.js` / `blocco.css` — lavagna d'accesso: PIN e Face ID / Touch ID su questo dispositivo (computer e telefono)
 - `riunione.js` / `riunione.css` — modalità riunione: schermo intero per il proiettore con lavagna e puntatore laser
 - `depth.js` — depth chart: rosa, posti delle pedine, chi va su ogni pedina e vista titolari/riserve (computer, telefono, stampa)
 - `depth-pc.js` — finestra del depth chart sul computer e pulsante 👥 nell'editor

@@ -21,6 +21,8 @@
   <link rel="stylesheet" href="mobile.css?v=m18">
   <link rel="stylesheet" href="../quiz.css?v=m1">
   <link rel="stylesheet" href="../partite.css?v=m1">
+  <link rel="stylesheet" href="../blocco.css?v=m1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
 </head>
 <body>
   <!-- Schermata d'avvio, mentre controlliamo l'accesso -->
@@ -454,6 +456,9 @@
       <div class="riga"><span class="riga-testi"><span class="riga-titolo">Email</span></span><span class="riga-valore" id="account-email"></span></div>
       <div class="riga"><span class="riga-testi"><span class="riga-titolo">Squadra</span></span><span class="riga-valore" id="account-squadra"></span></div>
     </div>
+    <div class="gruppo">
+      <button class="riga toccabile" id="btn-accesso-blocco" type="button"><span class="riga-testi"><span class="riga-titolo">🔒 PIN e Face ID</span></span><span class="riga-valore">›</span></button>
+    </div>
     <p class="titolo-sezione">Tema</p>
     <div class="gruppo riga-tema">
       <div class="segmentato" id="scelta-tema">
@@ -496,7 +501,8 @@
   <script src="../quiz.js?v=m1"></script>
   <script src="../partite.js?v=m2"></script>
   <!-- ...e la logica tutta nuova per il telefono -->
-  <script src="mobile.js?v=m18"></script>
+  <script src="../blocco.js?v=m1"></script>
+  <script src="mobile.js?v=m20"></script>
   <script src="editor.js?v=m14"></script>
   <script src="gara.js?v=m1"></script>
   <script src="proposte.js?v=m3"></script>

@@ -24,6 +24,10 @@ const Squadra = {
     $("#squadra-nome").classList.toggle("da-impostare", !this.nome);
     disegnaStemma($("#stemma"), this.logo, this.nome);
     document.title = this.nome ? `${this.nome} · Playbook` : "Playbook";
+    // La lavagna d'accesso mostrerà questo logo e questo nome (blocco.js)
+    if (typeof Blocco !== "undefined" && typeof Cloud !== "undefined" && Cloud.utente && !CODICE_VISTA) {
+      Blocco.ricordaSquadra(Cloud.utente, { nome: this.nome, logo: this.logo });
+    }
     if (typeof schemaCorrente !== "undefined" && schemaCorrente) ridisegna();
     if (typeof aggiornaTestaHome === "function" && !$("#home").hidden) aggiornaTestaHome();
   },

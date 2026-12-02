@@ -1,0 +1,164 @@
+/* ==========================================================================
+   SCHERMATA DI BLOCCO «LAVAGNA» (blocco.js) — computer e telefono
+   Sempre lo stesso aspetto, qualunque sia il tema dell'app.
+   In orizzontale: stemma a sinistra e PIN a destra; in verticale: sopra e sotto.
+   ========================================================================== */
+.blc {
+  --blc-lavagna: #172821;
+  --blc-lavagna-luce: #22382E;
+  --blc-gesso: rgba(244, 241, 228, 0.9);
+  --blc-gesso-tenue: rgba(244, 241, 228, 0.55);
+  --blc-ambra: #FF9F1C;
+  --blc-errore: #FF8A7A;
+  --blc-legno: #3A2A1C;
+  --blc-font: "Kalam", "Comic Sans MS", "Segoe Print", cursive;
+  position: fixed; inset: 0; z-index: 3000; overflow: hidden; isolation: isolate;
+  color: var(--blc-gesso); font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.5px) 0 0 / 7px 7px,
+    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1.5px) 3px 5px / 13px 11px,
+    radial-gradient(90% 70% at 50% 45%, var(--blc-lavagna-luce) 0%, var(--blc-lavagna) 70%, #101C17 100%);
+  box-shadow: inset 0 0 0 10px var(--blc-legno), inset 0 0 0 12px #241A11, inset 0 0 80px rgba(0, 0, 0, 0.6);
+  opacity: 0; transition: opacity 0.45s ease;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.blc.visibile { opacity: 1; }
+.blc[data-stato="esce"] { opacity: 0; transition-duration: 0.35s; }
+body.blc-aperto { overflow: hidden; }
+@media (max-width: 700px) { .blc { box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.6); } }
+
+/* Lo schema a gesso che si disegna da solo */
+.blc-gesso, .blc-freccia { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.blc-gesso { opacity: 0.85; transition: opacity 0.4s ease; }
+.blc[data-stato="pin"] .blc-gesso { opacity: 0.3; } /* col tastierino lo schema si fa da parte */
+.blc-gesso .blc-t { fill: none; stroke: var(--blc-gesso-tenue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--l); stroke-dashoffset: var(--l); animation: blc-disegna 2.4s ease forwards; animation-delay: calc(var(--r) + 0.3s); }
+@keyframes blc-disegna { to { stroke-dashoffset: 0; } }
+
+/* Lo stemma */
+.blc-centro { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; }
+.blc-stemma {
+  pointer-events: auto; position: relative; border: 0; background: none; padding: 12px; color: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease;
+  animation: blc-entra 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes blc-entra { from { opacity: 0; transform: translateY(18px) scale(0.92); } }
+.blc-stemma:focus-visible { outline: 2px dashed var(--blc-gesso); outline-offset: 6px; border-radius: 18px; }
+.blc:not([data-stato="blocco"]) .blc-stemma:focus-visible { outline: none; }
+.blc-riquadro {
+  position: relative; display: grid; place-items: center; width: clamp(140px, 19vw, 200px); aspect-ratio: 1;
+  border: 3px solid var(--blc-gesso); border-radius: 18% 22% 20% 24% / 22% 18% 24% 20%;
+  background: rgba(255, 255, 255, 0.03); transition: transform 0.3s ease;
+}
+.blc-stemma:hover .blc-riquadro { transform: translateY(-3px) rotate(-1deg); }
+.blc-logo { width: 70%; height: 70%; object-fit: contain; display: block; }
+.blc-iniziali { font-family: var(--blc-font); font-weight: 700; font-size: clamp(48px, 7vw, 72px); color: var(--blc-gesso); }
+.blc-anello { position: absolute; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px); overflow: visible; pointer-events: none; }
+.blc-anello rect { fill: none; stroke: var(--blc-ambra); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; filter: drop-shadow(0 0 8px rgba(255, 159, 28, 0.8)); animation: blc-anello 1.4s 0.5s ease forwards; }
+@keyframes blc-anello { 70% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
+.blc-nome { font-family: var(--blc-font); font-weight: 700; font-size: clamp(32px, 4.4vw, 54px); line-height: 1; text-align: center; text-wrap: balance; max-width: 90vw; }
+.blc-sotto { font-family: var(--blc-font); font-size: 17px; color: var(--blc-gesso-tenue); }
+.blc-invito { font-family: var(--blc-font); font-size: 16px; color: var(--blc-gesso-tenue); animation: blc-respiro 2.4s ease-in-out infinite; transition: opacity 0.2s; }
+@keyframes blc-respiro { 50% { opacity: 0.4; } }
+
+/* Il pannello del PIN */
+.blc-pannello {
+  position: absolute; z-index: 3; left: 56%; top: 50%; width: min(330px, 86vw);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  opacity: 0; pointer-events: none; transform: translate(24px, -50%);
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease;
+}
+.blc-pannello h2 { margin: 0; font-family: var(--blc-font); font-weight: 700; font-size: 22px; color: var(--blc-gesso); }
+.blc-puntini { display: flex; gap: 16px; min-height: 18px; }
+.blc-puntini i { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--blc-gesso); transition: background 0.15s, transform 0.15s; }
+.blc-puntini i.pieno { background: var(--blc-ambra); border-color: var(--blc-ambra); transform: scale(1.15); box-shadow: 0 0 12px rgba(255, 159, 28, 0.7); }
+.blc-puntini.sbagliato { animation: blc-no 0.45s ease; }
+.blc-puntini.sbagliato i { border-color: var(--blc-errore); background: transparent; box-shadow: none; }
+@keyframes blc-no { 20% { transform: translateX(-12px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-7px); } 80% { transform: translateX(4px); } }
+.blc-messaggio { margin: 0; min-height: 1.3em; font-family: var(--blc-font); font-size: 16px; color: var(--blc-errore); text-align: center; }
+.blc-tastierino { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 18px; }
+.blc-tasto {
+  width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--blc-gesso); background: transparent; cursor: pointer;
+  font-family: var(--blc-font); font-size: 26px; font-weight: 700; color: var(--blc-gesso);
+  display: grid; place-items: center; transition: background 0.12s, transform 0.12s;
+}
+.blc-tasto:hover { background: rgba(255, 255, 255, 0.06); }
+.blc-tasto.premuto, .blc-tasto:active { background: rgba(255, 159, 28, 0.4); transform: scale(0.94); }
+.blc-tasto.blc-canc, .blc-tasto.blc-bio { border: 0; font-size: 22px; }
+.blc-tasto.blc-bio { color: var(--blc-ambra); }
+.blc-tasto.nascosto { visibility: hidden; }
+.blc.bio-in-corso .blc-bio { animation: blc-respiro 0.9s ease-in-out infinite; }
+.blc.bloccato .blc-tastierino { opacity: 0.35; pointer-events: none; }
+.blc.verifica .blc-tastierino { pointer-events: none; }
+.blc-altre { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.blc-link { border: 0; background: none; cursor: pointer; font-family: var(--blc-font); font-size: 16px; color: var(--blc-gesso-tenue); text-decoration: underline; text-underline-offset: 4px; }
+.blc-link:hover { color: var(--blc-gesso); }
+
+/* Dopo il tocco: stemma a sinistra, PIN a destra */
+.blc:is([data-stato="pin"], [data-stato="entra"]) .blc-stemma { transform: translateX(-58%) scale(0.86); }
+.blc[data-stato="pin"] .blc-pannello { opacity: 1; pointer-events: auto; transform: translate(0, -50%); transition-delay: 0.15s; }
+.blc:not([data-stato="blocco"]) .blc-invito { opacity: 0; animation: none; }
+/* In verticale (telefono): stemma sopra, PIN sotto */
+@media (max-aspect-ratio: 1 / 1), (max-width: 720px) {
+  .blc:is([data-stato="pin"], [data-stato="entra"]) .blc-stemma { transform: translateY(-34vh) scale(0.56); }
+  .blc:is([data-stato="pin"], [data-stato="entra"]) .blc-sotto { opacity: 0; }
+  .blc-pannello { left: 50%; top: auto; bottom: calc(5vh + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 24px); }
+  .blc[data-stato="pin"] .blc-pannello { transform: translate(-50%, 0); }
+  .blc-tasto { width: 66px; height: 66px; font-size: 28px; }
+}
+@media (max-height: 640px) and (max-aspect-ratio: 1 / 1) { .blc-tasto { width: 56px; height: 56px; } .blc-tastierino { gap: 6px 16px; } }
+
+/* Entrata: la freccia di gesso e il cancellino */
+.blc-freccia { z-index: 4; opacity: 0; }
+.blc-freccia path { fill: none; stroke: var(--blc-gesso); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2200; stroke-dashoffset: 2200; }
+.blc[data-stato="entra"] .blc-freccia { opacity: 1; }
+.blc[data-stato="entra"] .blc-freccia path { animation: blc-disegna 0.8s ease forwards; }
+.blc[data-stato="entra"] .blc-anello rect { animation: blc-anello-pieno 0.5s ease forwards; }
+@keyframes blc-anello-pieno { from { stroke-dashoffset: 1000; opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+.blc-cancellino { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: linear-gradient(90deg, rgba(15, 20, 18, 0), #0F1412 16%); transform: translateX(-110%); }
+.blc[data-stato="entra"] .blc-cancellino { animation: blc-cancella 0.7s 0.75s ease-in forwards; }
+@keyframes blc-cancella { to { transform: translateX(0); } }
+.blc[data-stato="entra"] { transition: opacity 0.3s 1.2s ease; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .blc *, .blc *::before, .blc *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Impostazioni (PIN e Face ID) ---------- */
+.blc-imp-velo { position: fixed; inset: 0; z-index: 3100; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.55); opacity: 0; transition: opacity 0.2s ease; }
+.blc-imp-velo.visibile { opacity: 1; }
+.blc-imp {
+  width: min(460px, 100%); max-height: 100%; overflow-y: auto; padding: 18px; border-radius: 18px;
+  background: #1D2521; color: #F2F5F3; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+}
+.blc-imp-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.blc-imp-testa h2 { flex: 1; margin: 0; font-size: 18px; }
+.blc-imp-x { width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255, 255, 255, 0.08); color: rgba(226, 235, 230, 0.7); }
+.blc-imp-testo { margin: 0 0 12px; font-size: 13.5px; line-height: 1.45; color: rgba(226, 235, 230, 0.6); }
+.blc-imp-riga { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.blc-imp-voce { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.blc-imp-voce strong { font-size: 15px; }
+.blc-imp-voce span { font-size: 13px; color: rgba(226, 235, 230, 0.6); }
+.blc-imp-azioni { display: flex; gap: 6px; flex: none; }
+.blc-imp-btn { padding: 8px 13px; border-radius: 10px; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; background: rgba(255, 255, 255, 0.08); color: #F2F5F3; }
+.blc-imp-btn.primario { background: #FF9F1C; color: #1A1205; }
+.blc-imp-btn.largo { width: 100%; margin-top: 8px; padding: 11px; }
+.blc-imp-ok { margin: 10px 0 0; font-size: 13.5px; color: #3DDC84; }
+.blc-imp-form { display: flex; flex-direction: column; gap: 8px; }
+.blc-imp-form input { padding: 12px 14px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.06); color: #F2F5F3; font-size: 18px; letter-spacing: 0.3em; text-align: center; }
+.blc-imp-err { margin: 0; min-height: 1.2em; font-size: 13.5px; color: #FF8A7A; }
+
+/* L'invito a impostare il PIN, la prima volta */
+.blc-proposta {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 2500; width: min(560px, calc(100% - 32px));
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px;
+  background: #1D2521; color: #F2F5F3; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif; font-size: 14px;
+  transform: translate(-50%, 20px); opacity: 0; transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.blc-proposta.visibile { transform: translate(-50%, 0); opacity: 1; }
+.blc-proposta.dentro { position: static; width: auto; margin: 10px 16px; transform: none; box-shadow: none; background: var(--sfondo-card, #1D2521); color: var(--testo, #F2F5F3); border-color: var(--separatore, rgba(255, 255, 255, 0.1)); }
+.blc-proposta.dentro.visibile { transform: none; }
+.blc-proposta > span { flex: 1 1 220px; line-height: 1.4; }
