@@ -3,6 +3,13 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.58 — modalità riunione (lavagna da proiettore)
+
+- **📽 Riunione** nell'editor (tasto **P**), `riunione.js` + `riunione.css`: schermo intero, sfondo scuro, lo schema più grande possibile con nome, formazione e categoria. Si presentano gli schemi dell'elenco così come li vedi (lato, ricerca, filtri, sezioni), partendo da quello aperto; uscendo, l'editor resta sull'ultimo schema mostrato
+- Comandi: ← → (anche PagSu/PagGiù, Invio, Backspace: i telecomandi da presentazione) · Inizio/Fine · Spazio ▶︎ Gioca / ferma · S rallentatore · N note dello schema · G titolari / riserve / ruoli (se c'è il depth chart) · B (o .) schermo nero · F schermo intero · Esc esce
+- **Lavagna sopra lo schema**: penna (1), freccia (2), evidenziatore (3), puntatore laser (4, segue il mouse e svanisce); colori Q W E R (giallo, rosso, bianco, azzurro); Z annulla l'ultimo segno, C cancella. I disegni restano su ogni schema finché la riunione è aperta (tornando indietro li ritrovi) e non modificano lo schema
+- La barra dei comandi sparisce da sola dopo qualche secondo fermi e torna muovendo il mouse
+
 ## Versione 0.57 — depth chart: titolari e riserve
 
 - **Depth chart** (`depth.js`, finestra `depth-pc.js`): menu ⋯ del playbook → «Depth chart…» o il pulsante 👥 nell'editor. Schede Attacco, Difesa e una per ogni unità degli special teams; una riga per ogni posto usato dagli schemi (raggruppati per reparto), colonne Titolare / 2ª linea / 3ª linea. Si scrive «12», «Rossi» o «#12 Rossi»: il giocatore si completa dalla rosa o ci entra se è nuovo. A destra la rosa, con numero e nome correggibili (cambiano ovunque) e dove gioca ognuno. In rosso lo stesso giocatore in due posti dello stesso livello
@@ -407,6 +414,7 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `supabase/versioni.sql` — cronologia degli schemi: tabella `schemi_versioni` e trigger che salva la versione precedente (da lanciare una volta)
 - `foglio-partita.js` — foglio partita da stampare e «Aggiungi dal foglio» (dal testo alla partita)
 - `uomo.js` — marcatura a uomo: collega un difensore alla pedina avversaria che marca
+- `riunione.js` / `riunione.css` — modalità riunione: schermo intero per il proiettore con lavagna e puntatore laser
 - `depth.js` — depth chart: rosa, posti delle pedine, chi va su ogni pedina e vista titolari/riserve (computer, telefono, stampa)
 - `depth-pc.js` — finestra del depth chart sul computer e pulsante 👥 nell'editor
 - `versioni.js` — cronologia delle versioni di uno schema: anteprima, differenze, ripristino, versioni fissate
