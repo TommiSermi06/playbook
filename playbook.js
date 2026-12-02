@@ -317,6 +317,7 @@ function apriMenuScheda(bottone, pb) {
   const voci = pb.proprietario ? [
     ["Apri", () => apriPlaybook(pb.id)],
     ["Duplica (una copia tutta mia)", () => duplicaPlaybook(pb)],
+    ["Copia schemi in un altro playbook…", () => apriCopiaDa(pb)],
     ["Partite e statistiche…", () => PartitePC.apri(pb)],
     ["Piani partita…", () => Piani.apri(pb)],
     ["Depth chart…", () => DepthPC.apri(pb)],
@@ -332,6 +333,7 @@ function apriMenuScheda(bottone, pb) {
     ["Depth chart…", () => DepthPC.apri(pb)],
     ["Quiz dei giocatori…", () => apriQuiz(pb)],
     ["Duplica", () => duplicaPlaybook(pb)],
+    ["Copia schemi in un altro playbook…", () => apriCopiaDa(pb)],
     ["Rinomina un ruolo…", () => apriRinominaRuolo(pb)],
     ["Applica dati da file (numeri, situazioni, categorie, tag)…", () => scegliFilePartita(pb)],
     ["Esporta (copia di sicurezza)", () => esportaPlaybook(pb)],
@@ -830,3 +832,9 @@ $("#btn-menu-playbook").addEventListener("click", (e) => {
   if ($("#menu-scheda")) { chiudiMenuScheda(); return; }
   if (playbookCorrente) apriMenuScheda(e.currentTarget, Playbook.trova(playbookCorrente.id) || playbookCorrente);
 });
+
+// «Copia schemi in un altro playbook…» dal menu ⋯: si apre il playbook, poi la finestra (copia.js)
+function apriCopiaDa(pb) {
+  if (!playbookCorrente || playbookCorrente.id !== pb.id) apriPlaybook(pb.id);
+  setTimeout(() => Copia.apri(), 150);
+}

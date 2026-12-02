@@ -145,6 +145,20 @@ function commutaAvversariVisibili() {
   salvaTraPoco();
 }
 
+/* Gli schemi dell'altro lato negli ALTRI playbook (es. la difesa dei Rhinos
+   disegnata in un playbook a parte): [{ pb, schemi }] per playbook.
+   Si caricano come avversari senza copiarli (Dati.trova li trova tutti). */
+function schemiAvversariAltriPlaybook(schema, idPbAttuale) {
+  const lato = latoAvversario(schema);
+  const verso = versoAvversario(schema);
+  const tutti = Dati.tutti().filter((s) => s.lato === lato && !s.bozza && (s.giocatori || []).length
+    && s.playbook && s.playbook !== idPbAttuale && (lato !== "speciali" || versoSchema(s) === verso));
+  return Playbook.tutti().filter((p) => p.id !== idPbAttuale)
+    .map((p) => ({ pb: p, schemi: tutti.filter((s) => s.playbook === p.id) }))
+    .filter((x) => x.schemi.length)
+    .sort((a, b) => a.pb.nome.localeCompare(b.pb.nome, "it"));
+}
+
 /* ---------- Pannello «Avversari» ---------- */
 function mostraPannelloAvversari() {
   const box = $("#pannello-avversari");
@@ -161,7 +175,7 @@ function mostraPannelloAvversari() {
   const schemi = schemiDelPlaybook().filter((s) => s.lato === lato && s.giocatori.length && s.id !== schemaCorrente.id
     && (!speciali || versoSchema(s) === versoAvversario(schemaCorrente)));
   const opzioni = (titolo, voci) => voci.length
-    ? `<optgroup label="${titolo}">${voci.map(([v, n]) => `<option value="${v}">${n.replace(/</g, "&lt;")}</option>`).join("")}</optgroup>` : "";
+    ? `<optgroup label="${titolo.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")}">${voci.map(([v, n]) => `<option value="${v}">${n.replace(/</g, "&lt;")}</option>`).join("")}</optgroup>` : "";
 
   box.innerHTML = `
     <p class="testo-secondario aiuto-avversari">${lista.length
@@ -172,6 +186,8 @@ function mostraPannelloAvversari() {
       ${opzioni("Le tue formazioni", mie.map((f) => [`formazione:${f.id}`, f.nome]))}
       ${opzioni("Formazioni pronte", pronte.map((f) => [`formazione:${f.id}`, f.nome]))}
       ${opzioni(speciali ? "Special teams del playbook" : `Schemi di ${lato} del playbook`, schemi.map((s) => [`schema:${s.id}`, s.nome || "Senza nome"]))}
+      ${schemiAvversariAltriPlaybook(schemaCorrente, playbookCorrente && playbookCorrente.id)
+        .map((x) => opzioni(`Dal playbook «${x.pb.nome}»`, x.schemi.map((s) => [`schema:${s.id}`, s.nome || "Senza nome"]))).join("")}
     </select>
     <p class="etichetta-pedine-avv">Oppure aggiungi una pedina:</p>
     <div class="pedine-avversarie" id="pedine-avversarie"></div>

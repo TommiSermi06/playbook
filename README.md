@@ -3,6 +3,11 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.64 — schemi da un playbook all'altro
+
+- **Avversari dagli altri playbook**: nel menu «Difesa avversaria» (editor e riunione) compaiono anche gli schemi dell'altro lato degli altri tuoi playbook, divisi per playbook («Dal playbook «Scout Rhinos»»): la difesa disegnata a parte si mette davanti alla tua offense senza copiarla
+- **Copia in un altro playbook…** (`copia.js`): pannello dello schema o menu ⋯ del playbook. Scegli il playbook di destinazione (tuo, o di un altro coach con «modifica»), gli schemi da spuntare (quello aperto già scelto, «tutti» per lato, ricerca) e la sezione: nessuna, una esistente o una nuova (es. «Difesa Rhinos»). Le copie sono indipendenti; perdono la sezione di partenza, il numero di chiamata se già usato nel nuovo playbook e la protezione (i compiti della linea restano sulle pedine)
+
 ## Versione 0.63 — piani partita (attacco)
 
 - **📋 Piani partita** (`piani.js`): menu ⋯ del playbook (anche il nuovo ⋯ accanto al nome del playbook aperto) → «Piani partita…». Un piano per partita (avversario e data), da zero o copiando un piano precedente; sta nel playbook (`pb.piani`), lo modifica il proprietario
@@ -450,6 +455,7 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `linea.js` — compiti di blocco della linea: regole, protezioni, sigle sotto le pedine (computer, telefono, stampa)
 - `linea-pc.js` — pannello «Linea» dell'editor, finestra «Protezioni» e foglio della OL da stampare
 - `piani.js` — piani partita: sezioni per situazione, suggerimenti dalle partite, note sull'avversario, stampa e riunione dal piano
+- `copia.js` — copia di schemi in un altro playbook
 - `riunione.js` / `riunione.css` — modalità riunione: schermo intero per il proiettore con lavagna e puntatore laser
 - `depth.js` — depth chart: rosa, posti delle pedine, chi va su ogni pedina e vista titolari/riserve (computer, telefono, stampa)
 - `depth-pc.js` — finestra del depth chart sul computer e pulsante 👥 nell'editor

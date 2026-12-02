@@ -709,6 +709,10 @@ const Riunione = (() => {
       ["Le tue formazioni", mie.map((f) => [`formazione:${f.id}`, f.nome])],
       ["Formazioni pronte", pronte.map((f) => [`formazione:${f.id}`, f.nome])],
       [lato === "speciali" ? "Special teams del playbook" : `Schemi di ${lato} del playbook`, schemi.map((x) => [`schema:${x.id}`, x.nome || "Senza nome"])],
+      // Anche dagli altri playbook (es. la difesa dei Rhinos disegnata a parte)
+      ...(typeof schemiAvversariAltriPlaybook === "function"
+        ? schemiAvversariAltriPlaybook(s, s.playbook).map((x) => [`Dal playbook «${x.pb.nome}»`, x.schemi.map((y) => [`schema:${y.id}`, y.nome || "Senza nome"])])
+        : []),
     ].filter(([, voci]) => voci.length);
   }
 
