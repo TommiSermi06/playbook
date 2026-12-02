@@ -12,9 +12,13 @@
      I disegni restano su ogni schema finché la riunione è aperta e
      NON modificano lo schema.
    - A: avversari in trasparenza (es. la difesa contro cui giochi): si
-     caricano da una formazione o da uno schema, si trascinano sul campo
-     (sempre dalla loro parte della linea). Valgono per la riunione;
-     «💾 Tieni nello schema» li salva nello schema
+     caricano da una formazione o da uno schema, o si aggiungono una pedina
+     alla volta; si schierano come nell'editor: clic per sceglierne una,
+     Maiusc+clic per più di una, trascini (il gruppo si muove insieme),
+     frecce per spostarle, Canc per toglierle, Z annulla. Restano sempre
+     dalla loro parte della linea. Valgono per la riunione;
+     «💾 Tieni nello schema» li salva nello schema. Il riquadro si sposta
+     trascinandolo dal titolo
    - N: note dello schema · G: titolari / riserve / ruoli (depth.js)
    - B: schermo nero · F: schermo intero · Esc: esci
    ========================================================================== */
@@ -42,7 +46,9 @@ const Riunione = (() => {
   let box = null;
   let copie = new Map();   // id schema → copia su cui si lavora in riunione (avversari spostati)
   let cambiati = new Set(); // schemi con avversari cambiati e non ancora tenuti
-  let presa = null;         // pedina avversaria che stai trascinando
+  let presa = null;         // pedine avversarie che stai trascinando
+  let selAvv = new Set();   // pedine avversarie scelte (Maiusc+clic per sceglierne più di una)
+  let storiaAvv = new Map(); // id schema → [ azioni da annullare: { segno } o { avv: json di prima } ]
 
   const $r = (sel) => box.querySelector(sel);
   function el(tag, classe, testo) {
@@ -153,6 +159,8 @@ const Riunione = (() => {
     disegni = new Map();
     copie = new Map();
     cambiati = new Set();
+    selAvv = new Set();
+    storiaAvv = new Map();
     aperta = true;
     box.hidden = false;
     document.body.classList.add("in-riunione");
@@ -203,7 +211,7 @@ const Riunione = (() => {
     const s = schema();
     if (!s) return;
     impostaCampo(s); // misure del campo (lungo per kickoff e ritorni)
-    disegnaCampo($r(".riunione-svg"), s, {});
+    disegnaSchema(s);
     allinea();
     ridisegnaSegni();
     const unita = unitaDi(s);
@@ -228,15 +236,26 @@ const Riunione = (() => {
     if (vb) $r(".riunione-lavagna").setAttribute("viewBox", vb);
   }
 
+  // Il campo con le pedine avversarie scelte evidenziate
+  function disegnaSchema(s) {
+    disegnaCampo($r(".riunione-svg"), s, {});
+    for (const id of selAvv) {
+      const e = $r(`.riunione-svg [data-avversario="${id}"]`);
+      if (e) e.classList.add("selezionato");
+    }
+  }
+
   function vai(i) {
     if (!aperta || i < 0 || i >= elenco.length || i === indice) return;
     tratto = null;
+    selAvv.clear();
     indice = i;
     mostra();
   }
 
   function gioca() {
     if (Animazione.ferma()) { mostra(); return; }
+    selAvv.clear();
     const s = schema();
     impostaCampo(s);
     disegnaCampo($r(".riunione-svg"), s, {});
@@ -314,14 +333,26 @@ const Riunione = (() => {
     e.preventDefault();
     $r(".riunione-lavagna").setPointerCapture(e.pointerId);
     const p = punto(e);
-    // Su una pedina avversaria: la sposti (prima del disegno)
+    // Su una pedina avversaria: la scegli e la sposti (prima del disegno)
     const a = avversarioSotto(p);
     if (a) {
-      Animazione.ferma();
-      presa = { g: a, dx: a.x - p.x, dy: yDisegno(a.y) - p.y };
+      if (Animazione.ferma()) mostra();
+      if (e.shiftKey) { // Maiusc+clic: aggiungi o togli dalla scelta
+        if (selAvv.has(a.id)) selAvv.delete(a.id); else selAvv.add(a.id);
+        disegnaSchema(schema());
+        return;
+      }
+      if (!selAvv.has(a.id)) { selAvv = new Set([a.id]); disegnaSchema(schema()); }
+      const s = schema();
+      presa = {
+        cliccata: a.id, p0: p, mosso: false, prima: JSON.stringify(s.avversari || []),
+        origini: new Map((s.avversari || []).filter((g) => selAvv.has(g.id)).map((g) => [g.id, { x: g.x, y: g.y }])),
+      };
       box.classList.add("sposta-avversario");
       return;
     }
+    // Clic sul prato con pedine scelte: le lasci (senza disegnare)
+    if (selAvv.size && strumento !== "laser") { selAvv.clear(); disegnaSchema(schema()); return; }
     if (strumento === "laser") { laser.push({ ...p, t: performance.now() }); animaLaser(); tratto = { laser: true }; return; }
     tratto = { strumento, colore, punti: [p] };
     disegnaSegno(tratto, true);
@@ -348,6 +379,8 @@ const Riunione = (() => {
 
   function fineSegno() {
     if (presa) {
+      if (presa.mosso) ricordaAvv(presa.prima);
+      else if (selAvv.size > 1) { selAvv = new Set([presa.cliccata]); disegnaSchema(schema()); } // clic senza muovere: solo quella
       presa = null;
       box.classList.remove("sposta-avversario");
       aggiornaBarra();
@@ -363,6 +396,8 @@ const Riunione = (() => {
         const id = schema().id;
         if (!disegni.has(id)) disegni.set(id, []);
         disegni.get(id).push(tratto);
+        if (!storiaAvv.has(id)) storiaAvv.set(id, []);
+        storiaAvv.get(id).push({ segno: true });
       }
     }
     tratto = null;
@@ -429,12 +464,26 @@ const Riunione = (() => {
     rafLaser = requestAnimationFrame(passo);
   }
 
+  // Z: annulla l'ultima cosa fatta su questo schema (un segno o uno spostamento degli avversari)
   function annullaSegno() {
-    const lista = disegni.get(schema().id);
+    const s = schema();
+    const storia = storiaAvv.get(s.id) || [];
+    const ultima = storia.pop();
+    if (ultima && ultima.avv != null) {
+      s.avversari = JSON.parse(ultima.avv);
+      const ids = new Set(s.avversari.map((g) => g.id));
+      selAvv = new Set([...selAvv].filter((id) => ids.has(id)));
+      cambiati.add(s.id);
+      mostra();
+      return;
+    }
+    const lista = disegni.get(s.id);
     if (lista && lista.length) { lista.pop(); ridisegnaSegni(); }
   }
   function cancellaTutto() {
-    disegni.delete(schema().id);
+    const id = schema().id;
+    if (storiaAvv.has(id)) storiaAvv.set(id, storiaAvv.get(id).filter((x) => !x.segno));
+    disegni.delete(id);
     ridisegnaSegni();
   }
 
@@ -455,14 +504,104 @@ const Riunione = (() => {
   }
 
   function spostaPresa(p) {
+    const dx = p.x - presa.p0.x;
+    const dy = -(p.y - presa.p0.y); // in yarde: verso l'alto è positivo
+    if (!presa.mosso && Math.hypot(dx, dy) < 0.15) return;
+    presa.mosso = true;
+    spostaScelte(presa.origini, dx, dy);
+  }
+
+  /* Sposta le pedine scelte di (dx, dy) yarde dalla loro posizione di
+     partenza. Il gruppo resta unito: se una arriva alla linea (o al bordo)
+     si ferma tutto il gruppo, come nell'editor. */
+  function spostaScelte(origini, dx, dy) {
     const s = schema();
-    const g = presa.g;
-    const x = Math.min(LARGHEZZA_CAMPO - 0.6, Math.max(0.6, p.x + presa.dx));
-    const yYarde = YARDE_AVANTI - (p.y + presa.dy); // inverso di yDisegno
-    g.x = +x.toFixed(1);
-    g.y = limitaY(versoAvversario(s), yYarde, { avvisa: false });
+    const { min, max } = limitiY(versoAvversario(s));
+    const o = [...origini.values()];
+    if (!o.length) return;
+    dx = Math.max(Math.max(...o.map((g) => 0.6 - g.x)), Math.min(Math.min(...o.map((g) => LARGHEZZA_CAMPO - 0.6 - g.x)), dx));
+    dy = Math.max(Math.max(...o.map((g) => min - g.y)), Math.min(Math.min(...o.map((g) => max - g.y)), dy));
+    for (const g of s.avversari || []) {
+      const p = origini.get(g.id);
+      if (!p) continue;
+      g.x = +(p.x + dx).toFixed(1);
+      g.y = +(p.y + dy).toFixed(1);
+    }
     cambiati.add(s.id);
-    disegnaCampo($r(".riunione-svg"), s, {});
+    disegnaSchema(s);
+  }
+
+  // Annulla (Z) per gli avversari: la storia va insieme ai disegni
+  function ricordaAvv(prima) {
+    const id = schema().id;
+    if (!storiaAvv.has(id)) storiaAvv.set(id, []);
+    storiaAvv.get(id).push({ avv: prima });
+  }
+  function cambiaAvv(fn) {
+    const s = schema();
+    const prima = JSON.stringify(s.avversari || []);
+    fn(s);
+    if (JSON.stringify(s.avversari || []) === prima) return;
+    ricordaAvv(prima);
+    cambiati.add(s.id);
+    mostra();
+  }
+
+  // Frecce: sposta le pedine scelte di mezza yarda (con Maiusc di un decimo)
+  function frecciaAvv(dx, dy) {
+    const s = schema();
+    const prima = JSON.stringify(s.avversari || []);
+    spostaScelte(new Map((s.avversari || []).filter((g) => selAvv.has(g.id)).map((g) => [g.id, { x: g.x, y: g.y }])), dx, dy);
+    if (JSON.stringify(s.avversari || []) !== prima) ricordaAvv(prima);
+  }
+
+  function togliScelte() {
+    const n = selAvv.size;
+    cambiaAvv((s) => {
+      s.avversari = (s.avversari || []).filter((g) => !selAvv.has(g.id));
+      for (const g of s.giocatori) if (g.uomo && selAvv.has(g.uomo)) delete g.uomo;
+    });
+    selAvv.clear();
+    mostra();
+    mostraAvviso(n === 1 ? "Pedina tolta (Z per rimetterla)" : `${n} pedine tolte (Z per rimetterle)`);
+  }
+
+  // Le pedine che si possono aggiungere una alla volta (come nell'editor)
+  function sigleAvversarie(s) {
+    const lato = latoAvversario(s);
+    const flag = formatoDi(s).flag;
+    if (lato === "speciali") return PEDINE_SPECIALI.flatMap((p) => p.sigle);
+    if (lato === "attacco") return flag ? ["C", "QB", "RB", "X", "Y", "Z", "H", "WR"] : ["C", "G", "T", "QB", "RB", "FB", "X", "Y", "Z", "H", "TE"];
+    return flag ? ["R", "W", "M", "C", "FS", "SS", "NB"] : ["E", "T", "N", "DE", "W", "M", "S", "B", "C", "FS", "SS", "NB"];
+  }
+
+  // Dove mettere una pedina nuova: il suo posto tipico, se libero
+  function posizioneNuova(s, sigla) {
+    const lato = latoAvversario(s);
+    const occupati = s.avversari || [];
+    const libero = (x, y) => occupati.every((g) => Math.hypot(g.x - x, g.y - y) > 1.6);
+    for (const f of [...formazioniPronte(lato, formatoDi(s).id), ...FORMAZIONI[lato]]) {
+      for (const g of f.giocatori) if (g.etichetta === sigla && libero(g.x, g.y)) return { x: g.x, y: g.y };
+    }
+    const base = versoAvversario(s) === "attacco" ? { x: CENTRO, y: -4 } : { x: CENTRO, y: 5 };
+    for (let passo = 0; passo < 20; passo++) {
+      const x = base.x + (passo % 2 ? 1 : -1) * Math.ceil(passo / 2) * 2.4;
+      if (libero(x, base.y)) return { x, y: base.y };
+    }
+    return base;
+  }
+
+  function aggiungiPedina(sigla) {
+    const s = schema();
+    const max = formatoDi(s).giocatori;
+    if ((s.avversari || []).length >= max) { mostraAvviso(`Gli avversari in campo sono già ${max}`); return; }
+    const lato = latoAvversario(s);
+    const pos = posizioneNuova(s, sigla);
+    const g = { id: "a_r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), etichetta: sigla,
+      x: +pos.x.toFixed(1), y: limitaY(versoAvversario(s), pos.y, { avvisa: false }), forma: formaAvversario(lato, sigla) };
+    cambiaAvv((x) => { x.avversari = [...(x.avversari || []), g]; x.avversariNascosti = false; });
+    selAvv = new Set([g.id]);
+    disegnaSchema(s);
   }
 
   // Cosa si può caricare: formazioni (tue e pronte) e schemi dell'altro lato
@@ -493,6 +632,8 @@ const Riunione = (() => {
     const origine = tipo === "schema" ? ((Dati.trova(id) || {}).giocatori || []) : giocatoriDaFormazione(lato, id);
     if (!origine.length) return;
     Animazione.ferma();
+    ricordaAvv(JSON.stringify(s.avversari || []));
+    selAvv.clear();
     s.avversari = origine.map((g, i) => ({
       id: "a_r" + Date.now().toString(36) + i,
       etichetta: g.etichetta,
@@ -504,9 +645,8 @@ const Riunione = (() => {
     s.avversariNascosti = false;
     for (const g of s.giocatori) delete g.uomo;
     cambiati.add(s.id);
-    $r(".riunione-avv").hidden = true; // il campo libero per trascinarle (A riapre il menu)
     mostra();
-    mostraAvviso("Trascina le pedine in trasparenza dove si schierano · A per il menu (e «💾 Tieni nello schema»)");
+    mostraAvviso("Trascina le pedine in trasparenza dove si schierano (Maiusc+clic per sceglierne più di una)");
   }
 
   function commutaPannelloAvv() {
@@ -524,7 +664,12 @@ const Riunione = (() => {
     p.innerHTML = "";
     const lato = latoAvversario(s);
     const nome = lato === "speciali" ? "Squadra avversaria" : lato === "difesa" ? "Difesa avversaria" : "Attacco avversario";
-    p.appendChild(el("h3", "", nome));
+    const testa = el("div", "riunione-avv-testa");
+    testa.title = "Trascina per spostare il riquadro";
+    testa.append(el("span", "riunione-avv-maniglia", "⠿"), el("h3", "", nome));
+    testa.appendChild(bottone("✕", "Chiudi (A)", commutaPannelloAvv, "riunione-avv-chiudi"));
+    testa.addEventListener("pointerdown", iniziaSpostaPannello);
+    p.appendChild(testa);
     const lista = s.avversari || [];
     const sel = el("select", "riunione-avv-scelta");
     sel.appendChild(new Option(lista.length ? "Sostituisci con…" : "Mettila in campo: scegli una formazione…", ""));
@@ -536,13 +681,22 @@ const Riunione = (() => {
     }
     sel.addEventListener("change", () => { caricaAvv(sel.value); sel.blur(); });
     p.appendChild(sel);
+    // Una pedina alla volta
+    p.appendChild(el("p", "riunione-avv-sotto", "Oppure aggiungi una pedina:"));
+    const pedine = el("div", "riunione-avv-pedine");
+    for (const sigla of sigleAvversarie(s)) {
+      const b = bottone(sigla, `Aggiungi ${sigla}`, () => aggiungiPedina(sigla), `pedina-avv ruolo-${ruoloDi(lato, sigla)}`);
+      pedine.appendChild(b);
+    }
+    p.appendChild(pedine);
     if (lista.length) {
       const riga = el("div", "riunione-avv-azioni");
       riga.appendChild(bottone(s.avversariNascosti ? "👁 Mostra" : "🙈 Nascondi", "Mostra o nascondi gli avversari", () => {
         s.avversariNascosti = !s.avversariNascosti; mostra();
       }));
-      riga.appendChild(bottone("Togli", "Togli gli avversari da questo schema (solo in riunione)", () => {
-        s.avversari = []; for (const g of s.giocatori) delete g.uomo; cambiati.add(s.id); mostra();
+      riga.appendChild(bottone("Togli tutti", "Togli gli avversari da questo schema (solo in riunione, Z per rimetterli)", () => {
+        selAvv.clear();
+        cambiaAvv((x) => { x.avversari = []; for (const g of x.giocatori) delete g.uomo; });
       }));
       if (cambiati.has(s.id) && puoTenere()) {
         riga.appendChild(bottone("💾 Tieni nello schema", "Salva questa difesa nello schema (si annulla con Ctrl+Z nell'editor)", tieni, "riunione-tieni"));
@@ -550,8 +704,42 @@ const Riunione = (() => {
       p.appendChild(riga);
     }
     p.appendChild(el("p", "", lista.length
-      ? "Trascina le pedine in trasparenza per mostrare come si schierano. Restano dalla loro parte della linea. Vale solo per la riunione" + (puoTenere() ? ", finché non premi «💾 Tieni nello schema»." : ".")
+      ? "Trascina le pedine dove si schierano · Maiusc+clic per sceglierne più di una e spostarle insieme · frecce per spostarle · Canc per toglierle · Z annulla. Restano dalla loro parte della linea. Vale solo per la riunione" + (puoTenere() ? ", finché non premi «💾 Tieni nello schema»." : ".")
       : "Le pedine compaiono in trasparenza, sotto i tuoi giocatori: poi le trascini dove vuoi."));
+    posizionaPannello();
+  }
+
+  /* ---------- Il riquadro si sposta trascinandolo dal titolo ---------- */
+  const CHIAVE_POS = "playbook.riunione.riquadro";
+  function posizionaPannello(pos) {
+    const p = $r(".riunione-avv");
+    if (!pos) { try { pos = JSON.parse(localStorage.getItem(CHIAVE_POS) || "null"); } catch (e) { pos = null; } }
+    if (!pos) { p.style.left = ""; p.style.top = ""; p.style.bottom = ""; return; }
+    const w = p.offsetWidth || 360, h = p.offsetHeight || 200;
+    const left = Math.max(8, Math.min(window.innerWidth - w - 8, pos.left));
+    const top = Math.max(8, Math.min(window.innerHeight - Math.min(h, 120) - 8, pos.top));
+    p.style.left = left + "px";
+    p.style.top = top + "px";
+    p.style.bottom = "auto";
+    return { left, top };
+  }
+  function iniziaSpostaPannello(e) {
+    if (e.target.closest("button") || e.button !== 0) return;
+    e.preventDefault();
+    const p = $r(".riunione-avv");
+    const r = p.getBoundingClientRect();
+    const dx = e.clientX - r.left, dy = e.clientY - r.top;
+    p.classList.add("in-spostamento");
+    let ultima = null;
+    const muovi = (ev) => { ultima = posizionaPannello({ left: ev.clientX - dx, top: ev.clientY - dy }); };
+    const fine = () => {
+      p.classList.remove("in-spostamento");
+      window.removeEventListener("pointermove", muovi);
+      window.removeEventListener("pointerup", fine);
+      if (ultima) { try { localStorage.setItem(CHIAVE_POS, JSON.stringify(ultima)); } catch (err) { /* niente */ } }
+    };
+    window.addEventListener("pointermove", muovi);
+    window.addEventListener("pointerup", fine);
   }
 
   // Salva gli avversari della riunione nello schema vero
@@ -582,6 +770,14 @@ const Riunione = (() => {
       return;
     }
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    // Con pedine avversarie scelte: frecce le spostano, Canc le toglie, Esc le lascia
+    if (selAvv.size && !e.ctrlKey) {
+      const passo = e.shiftKey ? 0.1 : 0.5;
+      const frecce = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0], ArrowUp: [0, passo], ArrowDown: [0, -passo] };
+      if (frecce[k]) { e.preventDefault(); frecciaAvv(...frecce[k]); return; }
+      if (k === "Delete" || k === "Backspace") { e.preventDefault(); togliScelte(); return; }
+      if (k === "Escape") { e.preventDefault(); selAvv.clear(); disegnaSchema(schema()); return; }
+    }
     const azioni = {
       ArrowRight: () => vai(indice + 1), ArrowDown: () => vai(indice + 1), PageDown: () => vai(indice + 1), Enter: () => vai(indice + 1),
       ArrowLeft: () => vai(indice - 1), ArrowUp: () => vai(indice - 1), PageUp: () => vai(indice - 1), Backspace: () => vai(indice - 1),

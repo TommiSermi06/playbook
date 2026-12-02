@@ -3,6 +3,13 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.60 — riunione: schierare la difesa come nell'editor
+
+- Il riquadro «Difesa avversaria» della riunione **si sposta** trascinandolo dal titolo (⠿) e resta dove lo lasci, anche le volte dopo; ✕ o A per chiuderlo
+- **Pedine una alla volta**: «Oppure aggiungi una pedina» (E, T, N, DE, W, M, S, B, C, FS, SS, NB; attacco o special teams a seconda dello schema), al loro posto tipico, fino al numero di giocatori del formato
+- **Come nell'editor**: clic per sceglierne una, **Maiusc+clic** per più di una, trascinando si muove tutto il gruppo; **frecce** per spostarle di mezza yarda (con Maiusc di un decimo); **Canc** per toglierle; **Esc** o clic sul prato per lasciarle; **Z** annulla (spostamenti, pedine tolte o aggiunte, formazioni caricate, insieme ai disegni). Sempre dalla loro parte della linea: se una arriva alla linea, il gruppo si ferma
+- Con pedine scelte le frecce spostano le pedine: per cambiare schema restano PagSu/PagGiù (i telecomandi) o i pulsanti ◀ ▶
+
 ## Versione 0.59 — riunione: la difesa in trasparenza
 
 - In riunione, **🛡 Avversari** (tasto **A**): si mette in campo la difesa avversaria (o l'attacco, su uno schema di difesa; la squadra avversaria negli special teams) scegliendo una formazione tua, una pronta o uno schema dell'altro lato. Le pedine compaiono in trasparenza e si **trascinano** sul campo per spiegare come si schierano, sempre dalla loro parte della linea; trascinare una pedina ha la precedenza sulla penna
