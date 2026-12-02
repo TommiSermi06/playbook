@@ -556,6 +556,7 @@ function ridisegna() {
   if (typeof mostraSezioneSchema === "function") mostraSezioneSchema();
   if (typeof DepthPC !== "undefined") DepthPC.aggiornaPulsanteVista();
   if (typeof LineaPC !== "undefined") LineaPC.mostra();
+  if (typeof ControPC !== "undefined") ControPC.mostra();
 }
 
 /* ---------- Salvataggio automatico ----------

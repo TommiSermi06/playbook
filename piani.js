@@ -24,6 +24,7 @@ const Piani = (() => {
   let idPb = null, aperto = null, sezioneAttiva = null;
   let filtro = { testo: "", categoria: "", formazione: "" };
   let trascinato = null; // { schema, da: idSezione|null, indice }
+  let precompila = ""; // avversario da scrivere nel «Nuovo piano» (dallo scouting)
 
   const NOTE = [
     ["fronte", "Fronte difensivo di base", "Es. 4-3 Over, 3-4, Nickel sui 3° down"],
@@ -77,16 +78,26 @@ const Piani = (() => {
   /* ---------- Statistiche dalle partite (partite.js) ---------- */
   let cacheStat = null;
   function statistiche(p) {
-    const chiave = `${idPb}|${p ? normale(p.avversario) : ""}|${Partite.delPlaybook(idPb).length}`;
+    const scout = typeof Scout !== "undefined" && p ? Scout.tendenze(idPb, p.avversario) : null;
+    const chiave = `${idPb}|${p ? normale(p.avversario) : ""}|${Partite.delPlaybook(idPb).length}|${scout ? scout.n : 0}`;
     if (cacheStat && cacheStat.chiave === chiave) return cacheStat;
     const tutte = Partite.delPlaybook(idPb);
     const contro = p && p.avversario ? tutte.filter((x) => normale(x.avversario) === normale(p.avversario)) : [];
     const stagione = Partite.statistiche(tutte).perSchema;
     const vs = Partite.statistiche(contro).perSchema;
-    cacheStat = { chiave, stagione, vs, partite: tutte, contro };
+    cacheStat = { chiave, stagione, vs, partite: tutte, contro, scout };
     return cacheStat;
   }
   const quota = (t) => (t && t.valide ? Math.round((t.riuscite / t.valide) * 100) : null);
+
+  /* Quello che fa l'avversario in una situazione (scouting.js): la sua
+     distribuzione se ci sono almeno 2 azioni, sennò quella di base. */
+  function tendenzaPer(st, sit) {
+    if (!st.scout || !st.scout.n) return null;
+    const d = sit && st.scout.perFascia.get(sit);
+    if (d && d.n >= 2) return { d, sit };
+    return st.scout.n >= 3 ? { d: st.scout.totale, sit: null } : null;
+  }
 
   /* ---------- Finestra ---------- */
   function finestra() {
@@ -118,8 +129,9 @@ const Piani = (() => {
     return velo;
   }
 
-  function apri(playbook, idPiano = null) {
+  function apri(playbook, idPiano = null, { nuovo = "" } = {}) {
     if (!playbook) return;
+    precompila = nuovo;
     if (typeof salvaInSospeso === "function" && !CODICE_VISTA) salvaInSospeso();
     idPb = playbook.id;
     aperto = idPiano;
@@ -159,6 +171,7 @@ const Piani = (() => {
       const avv = el("input");
       avv.placeholder = "Avversario (es. Rhinos)";
       avv.maxLength = 40;
+      if (precompila) { avv.value = precompila; setTimeout(() => data.focus()); } // resta finché non crei il piano
       avv.setAttribute("aria-label", "Avversario");
       const data = el("input");
       data.type = "date";
@@ -173,6 +186,7 @@ const Piani = (() => {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         if (!avv.value.trim()) { avv.focus(); return; }
+        precompila = "";
         const da = lista.find((x) => x.id === base.value);
         const p = {
           id: nuovoId("pp_"), avversario: avv.value.trim().slice(0, 40), data: data.value || "",
@@ -322,6 +336,19 @@ const Piani = (() => {
     const cat = categoriaDi(s);
     testi.appendChild(el("span", "piani-sotto", [nomeFormazione(s), cat ? `${cat.icona} ${cat.nome}` : ""].filter(Boolean).join(" · ")));
     riga.appendChild(testi);
+    // «Funziona contro» (scouting.js): evidenziate le difese che l'avversario usa nella sezione scelta
+    if (s.contro && s.contro.length && typeof Scout !== "undefined") {
+      const t = tendenzaPer(st, (sezioneScelta(p) || {}).sit);
+      const q = t ? Scout.quote(t.d) : {};
+      const chips = el("span", "piani-contro");
+      for (const id of s.contro.slice(0, 5)) {
+        const v = Scout.voce(id);
+        const c = el("span", "piani-contro-chip" + ((q[id] || 0) >= 0.25 ? " colpito" : ""), v.sigla);
+        c.title = `Funziona contro: ${v.nome}${q[id] ? ` · l'avversario la usa nel ${Math.round(q[id] * 100)}%` : ""}`;
+        chips.appendChild(c);
+      }
+      riga.appendChild(chips);
+    }
     riga.appendChild(indicatori(s, st));
     if (usato && !sezione) riga.appendChild(el("span", "piani-usato", usato > 1 ? `✓${usato}` : "✓"));
     if (modifica) {
@@ -470,11 +497,16 @@ const Piani = (() => {
      con quella situazione nell'editor. Fino a 8 in tutto nella sezione. */
   function suggerisci(p, sez, st) {
     const resa = Partite.consigli(st.partite, [sez.sit]);
-    const candidati = schemiAttacco().filter((s) => !sez.schemi.includes(s.id) && ((s.situazioni || []).includes(sez.sit) || resa.has(s.id)));
+    // Lo scouting dell'avversario: cosa fa in questa situazione
+    const tend = typeof Scout !== "undefined" ? tendenzaPer(st, sez.sit) : null;
+    const q = tend ? Scout.quote(tend.d) : {};
+    const bonus = (s) => (tend ? Scout.bonus(s, q) : 0);
+    const candidati = schemiAttacco().filter((s) => !sez.schemi.includes(s.id)
+      && ((s.situazioni || []).includes(sez.sit) || resa.has(s.id) || bonus(s) >= 0.3));
     const punti = (s) => {
       const t = resa.get(s.id);
       const base = t ? Partite.punteggio(t) : 0.5;
-      return base + ((s.situazioni || []).includes(sez.sit) ? 0.05 : 0);
+      return base + 0.5 * bonus(s) + ((s.situazioni || []).includes(sez.sit) ? 0.05 : 0);
     };
     candidati.sort((a, b) => punti(b) - punti(a) || (a.chiamata || 9999) - (b.chiamata || 9999));
     if (sez.sit === "apertura") candidati.sort((a, b) => (a.chiamata || 9999) - (b.chiamata || 9999));
@@ -489,12 +521,60 @@ const Piani = (() => {
     sezioneAttiva = sez.id;
     salva(p);
     mostra();
-    mostraAvviso(`${nuovi.length} ${nuovi.length === 1 ? "schema suggerito" : "schemi suggeriti"} in «${sez.nome}»`, () => { sez.schemi = prima; salva(p); mostra(); });
+    const perche = tend ? ` · contro ${p.avversario}${tend.sit ? "" : " (di base)"}: ${testoTendenza(tend.d)}` : "";
+    mostraAvviso(`${nuovi.length} ${nuovi.length === 1 ? "schema suggerito" : "schemi suggeriti"} in «${sez.nome}»${perche}`, () => { sez.schemi = prima; salva(p); mostra(); });
+  }
+
+  // «Cover 1 55%, blitz 64%»
+  function testoTendenza(d) {
+    const c = Scout.prima(d.cop);
+    return [c && d.copN ? `${Scout.nomeCopertura(c[0])} ${Scout.pct(c[1], d.copN)}%` : "", d.pressN ? `blitz ${Scout.pct(d.blitz, d.pressN)}%` : ""].filter(Boolean).join(", ");
+  }
+
+  // Le tendenze dallo scouting, in cima alle note
+  function boxScouting(p, modifica) {
+    const box = el("div", "piani-scouting");
+    if (typeof Scout === "undefined") return box;
+    const t = statistiche(p).scout;
+    if (!t || !t.n) {
+      box.appendChild(el("p", "piani-nota", `Nessuno scouting di ${p.avversario}. Con lo scouting, «✨ Suggerisci» mette prima gli schemi che battono quello che fanno.`));
+      if (modifica || Playbook.permesso(idPb) === "modifica") box.appendChild(bottone(`🔎 Fai lo scouting di ${p.avversario}`, "piani-mini", () => { chiudi(); setTimeout(() => ScoutPC.apri(pb(), p.avversario), 220); }));
+      return box;
+    }
+    box.appendChild(el("strong", "", `🔎 Dallo scouting · ${t.n} azioni`));
+    const ul = el("ul");
+    for (const fr of t.frasi.slice(0, 8)) ul.appendChild(el("li", "", fr.testo));
+    if (!t.frasi.length) ul.appendChild(el("li", "", "Ancora poche azioni per dire qualcosa."));
+    box.appendChild(ul);
+    const azioni = el("div", "piani-scouting-azioni");
+    azioni.appendChild(bottone("Apri lo scouting", "piani-mini", () => { chiudi(); setTimeout(() => ScoutPC.apri(pb(), p.avversario), 220); }));
+    if (modifica && t.frasi.length) azioni.appendChild(bottone("Riempi le note dalle tendenze", "piani-mini", () => riempiNote(p, t)));
+    box.appendChild(azioni);
+    return box;
+  }
+
+  function riempiNote(p, t) {
+    const prima = { ...(p.note || {}) };
+    p.note = p.note || {};
+    const f = Scout.prima(t.totale.fronti);
+    const fronte = f ? `${Scout.nomeFronte(f[0])} (${Scout.pct(f[1], t.totale.frontiN)}%)` : "";
+    const cop = [...t.totale.cop.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3)
+      .map(([id, k]) => `${Scout.nomeCopertura(id)} ${Scout.pct(k, t.totale.copN)}%`).join(", ");
+    const blitz = t.frasi.filter((x) => x.fascia && /blitz/.test(x.testo)).map((x) => x.testo).join(" · ")
+      || (t.totale.pressN ? `Blitz nel ${Scout.pct(t.totale.blitz, t.totale.pressN)}% delle azioni` : "");
+    const aggiungi = (k, v) => { if (v && !(p.note[k] || "").includes(v)) p.note[k] = [p.note[k], v].filter(Boolean).join("\n"); };
+    aggiungi("fronte", fronte);
+    aggiungi("coperture", cop);
+    aggiungi("blitz", blitz);
+    salva(p);
+    mostra();
+    mostraAvviso("Note riempite dallo scouting", () => { p.note = prima; salva(p); mostra(); });
   }
 
   function colonnaNote(p, modifica) {
     const col = el("section", "piani-col piani-col-note");
     col.appendChild(el("h3", "", `Note su ${p.avversario}`));
+    col.appendChild(boxScouting(p, modifica));
     p.note = p.note || {};
     for (const [k, etichetta, esempio] of NOTE) {
       const l = el("label", "piani-campo-nota");

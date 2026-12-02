@@ -255,7 +255,11 @@ function riquadriCallSheet(schemi, opzioni) {
   if (piano) return Piani.riquadri(piano, schemi);
   const gruppi = opzioni.gruppiCallsheet || "situazione";
   let riquadri;
-  if (gruppi === "categoria") {
+  if (gruppi === "difesa" && typeof DIFESE !== "undefined") {
+    // «Per difesa»: un riquadro per copertura, blitz e fronte (schema.contro, scouting.js)
+    const ids = [...DIFESE.coperture.map((c) => c.id), "blitz", ...Scout.fronti(playbookCorrente && playbookCorrente.id).map((x) => "f:" + x)];
+    riquadri = ids.map((id) => ({ nome: `vs ${Scout.voce(id).nome}`, schemi: schemi.filter((s) => (s.contro || []).includes(id)) }));
+  } else if (gruppi === "categoria") {
     riquadri = ORDINE_LATI.flatMap((lato) => (CATEGORIE[lato] || []).map((c) => ({
       nome: `${c.icona} ${c.nome}`, schemi: schemi.filter((s) => s.lato === lato && s.categoria === c.id),
     })));
@@ -358,7 +362,9 @@ function costruisciCallSheet(opzioni, contenitore) {
     if (!riquadri.length) {
       griglia.appendChild(elemento("p", "callsheet-vuoto", (opzioni.gruppiCallsheet || "situazione") === "situazione"
         ? "Nessuno schema ha una situazione: aprili e scegli 1° & 10, 3° & corto, Red zone…"
-        : "Nessuno schema da mettere nel call sheet."));
+        : opzioni.gruppiCallsheet === "difesa"
+          ? "Nessuno schema ha «Funziona contro»: segnalo nel pannello dello schema o nella tabella «🎯 Cosa batte cosa»."
+          : "Nessuno schema da mettere nel call sheet."));
     }
     pag.appendChild(griglia);
     if (conNote && p === pagine.length - 1) pag.appendChild(riquadroNote(fasciaNote - C.testa));

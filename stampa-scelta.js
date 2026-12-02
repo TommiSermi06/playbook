@@ -40,6 +40,7 @@ const SCHEDE_STAMPA = [
       { id: "situazione", nome: "Per situazione", descr: "1° & 10, 3° & corto, Red zone…", opz: { gruppiCallsheet: "situazione" } },
       { id: "categoria", nome: "Per categoria", descr: "Corsa, Passaggio, Screen…", opz: { gruppiCallsheet: "categoria" } },
       { id: "formazione", nome: "Per formazione", descr: "Un riquadro per formazione", opz: { gruppiCallsheet: "formazione" } },
+      { id: "difesa", nome: "Per difesa", descr: "vs Cover 1, vs Cover 3, vs Blitz…", opz: { gruppiCallsheet: "difesa" } },
       { id: "griglia", nome: "Griglia di schemi", descr: "Tutti gli schemi numerati, grandi", opz: { gruppiCallsheet: "griglia" } },
     ],
   },
@@ -50,6 +51,7 @@ const SCHEDE_STAMPA = [
       { id: "situazione", nome: "Per situazione", descr: "1° & 10, 3° & corto, Red zone…", opz: { gruppiCallsheet: "situazione" } },
       { id: "categoria", nome: "Per categoria", descr: "Corsa, Passaggio, Screen…", opz: { gruppiCallsheet: "categoria" } },
       { id: "formazione", nome: "Per formazione", descr: "Un riquadro per formazione", opz: { gruppiCallsheet: "formazione" } },
+      { id: "difesa", nome: "Per difesa", descr: "vs Cover 1, vs Cover 3, vs Blitz…", opz: { gruppiCallsheet: "difesa" } },
     ],
   },
   {

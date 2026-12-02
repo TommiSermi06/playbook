@@ -38,8 +38,15 @@ const Partite = (() => {
   function scrivi(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* memoria piena */ } }
 
   const tutte = () => leggi(chiave(), []);
-  const delPlaybook = (idPb) => tutte().filter((p) => p.playbook === idPb && !p.eliminata)
+  // Le partite giocate (lo scouting dell'avversario sta nello stesso archivio, con scout: true)
+  const delPlaybook = (idPb) => tutte().filter((p) => p.playbook === idPb && !p.eliminata && !p.scout)
     .sort((a, b) => (b.data || "").localeCompare(a.data || "") || (b.creata || 0) - (a.creata || 0));
+  /* Scouting (scouting.js): un video dell'avversario osservato = un record
+     { scout: true, avversario, fonte, azioni: [ { down, distanza, zona, fronte, copertura, pressione, contro, nota } ] }
+     Stesso archivio e stessa tabella online delle partite: lo compilano
+     anche i co-allenatori con «modifica» e funziona senza rete. */
+  const scoutDelPlaybook = (idPb) => tutte().filter((p) => p.playbook === idPb && !p.eliminata && p.scout)
+    .sort((a, b) => (a.creata || 0) - (b.creata || 0));
   const trova = (id) => tutte().find((p) => p.id === id) || null;
 
   function salva(p, { invia = true } = {}) {
@@ -441,7 +448,7 @@ const Partite = (() => {
 
   return {
     report, NOMI_FASCE, FINE_DRIVE,
-    tutte, delPlaybook, trova, salva, elimina, scarica, inviaInAttesa, inAttesa, nuova, quandoInviato,
+    tutte, delPlaybook, scoutDelPlaybook, trova, salva, elimina, scarica, inviaInAttesa, inAttesa, nuova, quandoInviato,
     get ultimoErrore() { return ultimoErrore; },
     rileggi, avanza, riuscito, fasce, tipoGioco, statistiche, consigli, punteggio, quota, media,
     testoPosizione, testoSituazione, distanzaPrimoDown,

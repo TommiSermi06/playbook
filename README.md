@@ -3,6 +3,15 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.65 — scouting dell'avversario, «Funziona contro», piano che conosce l'avversario
+
+- **🔎 Scouting avversari** (`scouting.js` + `scouting-pc.js`, menu ⋯ del playbook): per ogni avversario uno o più video osservati. Ogni azione della loro difesa si segna a chip: down e distanza (tasti 1–4), zona (campo aperto, red zone, goal line), fronte (più quelli scritti a mano), copertura (Cover 0, 1, 2, 2-Man, 3, 4, 6, non chiara), pressione (nessun blitz, blitz di LB, di DB, tutti dentro), attacco che avevano davanti (2×2, trips, 2 back, empty, pesante), nota. Invio aggiunge; zona, fronte e attacco restano per l'azione dopo
+- I video sono record dell'archivio partite con `scout: true` (stessa tabella online, nessuno script nuovo): li compilano anche i co-allenatori con «modifica», funzionano senza rete; le partite giocate non li vedono
+- **Video sul computer** (`VideoLocali`, IndexedDB del browser): il file resta su quel computer anche dopo l'analisi, fino a 10 GB in tutto (spazio usato e «Togli» nell'elenco). Ogni azione salva il momento del video: ▶ la rivede; il video resta in vista mentre segni (Spazio, ← → 5 s, Maiusc 1 s). **Link Hudl**: si apre in una finestra accanto e il minuto si scrive a mano
+- **Report**: frasi da leggere al volo («3° & lungo: Cover 1 nel 80%, blitz nel 80%»), tabella per situazione (copertura più usata, blitz, fronte), barre delle coperture, tabella per attacco davanti. Clic su una frase o una riga: rivedi in fila le sue azioni (2 s prima, 8 s dopo ognuna)
+- **Funziona contro** (`schema.contro`): card nel pannello degli schemi d'attacco e tabella **🎯 Cosa batte cosa** (schemi × coperture, blitz, fronti). Call sheet con lo stile **«Per difesa»** (vs Cover 1, vs Cover 3, vs Blitz…)
+- **Piano partita**: «✨ Suggerisci» mette prima gli schemi che battono quello che l'avversario fa in quella situazione (dallo scouting) e che con voi hanno funzionato; nelle righe le sigle delle difese battute, accese se l'avversario le usa; nelle note il riquadro «Dallo scouting» con «Riempi le note dalle tendenze». Dallo scouting: «📋 Piano vs …» o «Crea il piano»
+
 ## Versione 0.64 — schemi da un playbook all'altro
 
 - **Avversari dagli altri playbook**: nel menu «Difesa avversaria» (editor e riunione) compaiono anche gli schemi dell'altro lato degli altri tuoi playbook, divisi per playbook («Dal playbook «Scout Rhinos»»): la difesa disegnata a parte si mette davanti alla tua offense senza copiarla
@@ -456,6 +465,8 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `linea-pc.js` — pannello «Linea» dell'editor, finestra «Protezioni» e foglio della OL da stampare
 - `piani.js` — piani partita: sezioni per situazione, suggerimenti dalle partite, note sull'avversario, stampa e riunione dal piano
 - `copia.js` — copia di schemi in un altro playbook
+- `scouting.js` — scouting dell'avversario: difese, tendenze, video sul computer (VideoLocali)
+- `scouting-pc.js` — finestra dello scouting, «Funziona contro» e tabella «Cosa batte cosa»
 - `riunione.js` / `riunione.css` — modalità riunione: schermo intero per il proiettore con lavagna e puntatore laser
 - `depth.js` — depth chart: rosa, posti delle pedine, chi va su ogni pedina e vista titolari/riserve (computer, telefono, stampa)
 - `depth-pc.js` — finestra del depth chart sul computer e pulsante 👥 nell'editor

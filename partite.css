@@ -333,3 +333,97 @@ td.doppio .depth-cella { border-color: var(--rosso); box-shadow: inset 0 0 0 1px
 .copia-testa { display: flex; align-items: center; gap: 6px; padding: 6px 2px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--testo-secondario); cursor: pointer; }
 .copia-riga { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; padding: 5px 2px; font-size: 14px; cursor: pointer; border-top: 1px solid var(--separatore); }
 .copia-riga small { font-size: 12px; color: var(--testo-secondario); }
+
+/* ---------- Scouting dell'avversario (scouting-pc.js) ---------- */
+.quiz-foglio.scout-foglio { width: min(760px, 100%); }
+.quiz-foglio.scout-foglio.aperto { width: min(1380px, 100%); height: 100%; }
+.scout-foglio .quiz-corpo { flex: 1; min-height: 0; }
+.scout-nuovo { grid-template-columns: 1fr 1.4fr auto; }
+.scout-spazio { margin-top: 18px; padding: 12px; border-radius: 12px; background: var(--sfondo-grigio); }
+.scout-spazio h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--testo-secondario); }
+.scout-spazio-barra { height: 8px; border-radius: 4px; background: var(--sfondo-card); overflow: hidden; margin-bottom: 8px; }
+.scout-spazio-barra span { display: block; height: 100%; background: var(--accento); }
+.scout-spazio-riga { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--separatore); font-size: 13.5px; }
+.scout-spazio-riga span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scout-spazio-riga small { color: var(--testo-secondario); }
+.scout-video-scelta { max-width: 340px; font: inherit; font-size: 14px; color: var(--testo); padding: 8px 10px; border-radius: 9px; border: 1px solid var(--separatore); background: var(--sfondo-grigio); }
+.scout-griglia { display: grid; grid-template-columns: minmax(420px, 1.25fr) minmax(340px, 1fr); gap: 14px; align-items: start; }
+.scout-sx { display: flex; flex-direction: column; gap: 10px; }
+.scout-dx { max-height: calc(100vh - 200px); overflow-y: auto; }
+.scout-video { display: flex; flex-direction: column; gap: 6px; }
+.scout-player { width: 100%; max-height: 46vh; border-radius: 10px; background: #000; }
+.scout-video-vuoto { padding: 16px; border-radius: 10px; border: 1.5px dashed var(--separatore); text-align: center; }
+.scout-video-vuoto p { margin: 0 0 10px; font-size: 13.5px; color: var(--testo-secondario); line-height: 1.45; }
+.scout-carica { display: inline-block; cursor: pointer; }
+.scout-carica.in-corso { opacity: 0.7; pointer-events: none; }
+.scout-video-righe { display: flex; flex-direction: column; gap: 6px; }
+.scout-video-righe > .piani-nota { margin: 0; }
+.scout-hudl { display: flex; gap: 6px; }
+.scout-hudl input { flex: 1; min-width: 0; font: inherit; font-size: 13px; color: var(--testo); padding: 6px 9px; border-radius: 8px; border: 1px solid var(--separatore); background: var(--sfondo-card); }
+.scout-revisione { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 9px; background: var(--accento-tenue); }
+.scout-revisione-testo { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scout-modulo { display: flex; flex-direction: column; gap: 7px; padding: 10px; border-radius: 10px; background: var(--sfondo-card); }
+.scout-gruppo { display: flex; flex-direction: column; gap: 4px; }
+.scout-etichetta { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--testo-secondario); }
+.scout-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.scout-chip { padding: 5px 10px; border-radius: 14px; border: 1px solid var(--separatore); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; color: var(--testo); background: var(--sfondo-grigio); }
+.scout-chip:hover { border-color: var(--accento); }
+.scout-chip.attivo { background: var(--accento); border-color: var(--accento); color: var(--testo-su-accento); }
+.scout-chip.piccolo { padding: 3px 8px; font-size: 12px; }
+.scout-chip:disabled { cursor: default; }
+.scout-distanza { width: 64px; font: inherit; font-size: 13px; color: var(--testo); padding: 5px 8px; border-radius: 14px; border: 1px solid var(--separatore); background: var(--sfondo-grigio); }
+.scout-altro { width: 90px; font: inherit; font-size: 12.5px; color: var(--testo); padding: 4px 8px; border-radius: 14px; border: 1px dashed var(--separatore); background: transparent; }
+.scout-fondo { display: flex; gap: 6px; align-items: center; margin-top: 2px; }
+.scout-nota, .scout-minuto { flex: 1; min-width: 0; font: inherit; font-size: 13.5px; color: var(--testo); padding: 8px 10px; border-radius: 9px; border: 1px solid var(--separatore); background: var(--sfondo-grigio); }
+.scout-minuto { flex: none; width: 110px; }
+.scout-adesso { flex: none; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--testo-secondario); }
+.scout-fondo .quiz-pieno, .scout-fondo .quiz-secondario { padding: 8px 14px; font-size: 14px; white-space: nowrap; }
+.scout-azioni h3, .scout-report h3 { margin: 4px 4px 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--testo-secondario); }
+.scout-azione { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-bottom: 3px; border-radius: 8px; background: var(--sfondo-card); font-size: 13px; }
+.scout-azione.in-modifica { outline: 2px solid var(--accento); }
+.scout-n { flex: none; min-width: 22px; text-align: right; font-weight: 800; color: var(--testo-secondario); }
+.scout-tempo { flex: none; padding: 2px 7px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--sfondo-grigio); color: var(--testo); }
+button.scout-tempo { cursor: pointer; color: var(--accento); }
+.scout-testi { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.scout-testi small { color: var(--testo-secondario); font-size: 12px; }
+.scout-frasi { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.scout-frase { width: 100%; text-align: left; padding: 8px 10px; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--testo); background: var(--sfondo-card); border-left: 3px solid var(--accento); }
+.scout-frase:hover { background: var(--accento-tenue); }
+.scout-tabella tr.cliccabile { cursor: pointer; }
+.scout-tabella tr.cliccabile:hover td { background: var(--accento-tenue); }
+.scout-report h4 { margin: 14px 4px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--testo-secondario); }
+.scout-barra { display: grid; grid-template-columns: 70px 1fr 74px; gap: 8px; align-items: center; margin: 3px 4px; font-size: 12.5px; }
+.scout-barra-piena { height: 10px; border-radius: 5px; background: var(--sfondo-card); overflow: hidden; }
+.scout-barra-piena span { display: block; height: 100%; background: var(--accento); }
+.scout-barra small { color: var(--testo-secondario); text-align: right; }
+.scout-report .report-tabella-box { margin-bottom: 10px; }
+@media (max-width: 1000px) { .scout-griglia { grid-template-columns: 1fr; } }
+
+/* «Funziona contro»: card nel pannello e tabella (scouting-pc.js) */
+.pannello-contro { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.pannello-contro[hidden], #titolo-contro[hidden] { display: none; }
+.contro-gruppo { display: flex; flex-direction: column; gap: 4px; }
+.contro-foglio .quiz-corpo { display: flex; flex-direction: column; }
+.contro-cerca { max-width: 320px; }
+.contro-tabella-box { flex: 1; min-height: 0; overflow: auto; border-radius: 10px; background: var(--sfondo-grigio); }
+.contro-tabella { border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.contro-tabella th { position: sticky; top: 0; z-index: 1; padding: 8px 4px; min-width: 38px; background: var(--sfondo-grigio); font-size: 11.5px; font-weight: 800; color: var(--testo-secondario); border-bottom: 1px solid var(--separatore); }
+.contro-tabella th.fronte, .contro-tabella td.fronte { background: color-mix(in srgb, var(--sfondo-grigio) 85%, var(--accento) 4%); }
+.contro-tabella .contro-nome { position: sticky; left: 0; z-index: 2; min-width: 240px; max-width: 280px; text-align: left; padding: 5px 10px; background: var(--sfondo-grigio); }
+.contro-tabella td.contro-nome span { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.contro-tabella td.contro-nome small { display: block; font-size: 11.5px; color: var(--testo-secondario); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.contro-tabella td { padding: 2px; text-align: center; border-bottom: 1px solid var(--separatore); }
+.contro-cella { width: 32px; height: 28px; border: 1px solid var(--separatore); border-radius: 7px; cursor: pointer; font: inherit; font-weight: 800; color: var(--testo-su-accento); background: var(--sfondo-card); }
+.contro-cella:hover { border-color: var(--accento); }
+.contro-cella.attivo { background: var(--accento); border-color: var(--accento); }
+/* Nel piano: le difese che lo schema batte (accese se l'avversario le usa) */
+.piani-contro { display: flex; gap: 2px; flex: none; }
+.piani-contro-chip { padding: 1px 4px; border-radius: 5px; font-size: 10.5px; font-weight: 700; color: var(--testo-secondario); background: var(--sfondo-grigio); }
+.piani-contro-chip.colpito { color: var(--testo-su-accento); background: var(--accento); }
+.piani-scouting { margin-bottom: 12px; padding: 10px; border-radius: 10px; background: var(--sfondo-card); font-size: 13px; }
+.piani-scouting ul { margin: 6px 0 8px; padding-left: 18px; line-height: 1.45; }
+.piani-scouting-azioni { display: flex; gap: 6px; flex-wrap: wrap; }
+/* Il video resta in vista mentre segni le azioni e scorri l'elenco */
+.scout-video { position: sticky; top: -4px; z-index: 3; padding-bottom: 6px; background: var(--sfondo-grigio); }
+.scout-player { max-height: 40vh; }
+.scout-video-righe > .piani-mini { align-self: flex-start; }
