@@ -3,6 +3,14 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.62 — compiti della linea e protezioni
+
+- **Pannello «Linea»** nell'editor (schemi d'attacco, `linea-pc.js`): una riga per ogni uomo di linea con la **regola** da un elenco (Zone ←/→, Base, Down, Doppio, Combo, Secondo livello, Reach, Pull ←/→, Trap, Kick out, Cut off, Pass pro, Slide ←/→, Man, Check & release, Screen, Altro) e una **nota** libera; «＋ Compito a un altro giocatore» per TE, RB, FB che bloccano. Ctrl+Z annulla
+- **Protezioni** con un nome nel playbook (`pb.protezioni`): «Salva come protezione…» trasforma i compiti dello schema in una protezione; negli altri schemi basta sceglierla da «Protezione». Le righe che vengono dalla protezione sono tratteggiate; cambiandone una vale solo per quello schema (↺ torna alla protezione). «Aggiorna «…» con questo schema» e «Gestisci protezioni…» (rinomina, cambia i compiti per ruolo, elimina: i compiti restano scritti negli schemi) cambiano tutti gli schemi che la usano. Le modifica il proprietario
+- **Sul campo**: la sigla della regola sotto ogni pedina (Z←, PULL→, S←, MAN…), anche sul telefono, in riunione e in stampa; «Mostra le sigle sul campo» per nasconderle (vale per il dispositivo)
+- **Foglio per la OL**: galleria di stampa → «🧱 Linea (OL)»: «Schede» (4 per foglio: mini-schema con le sigle e la tabella dei compiti) o «Tabella» (A4 orizzontale, una riga per schema, una colonna per ogni lineman da sinistra a destra, con la legenda delle sigle). Gli schemi senza compiti escono con le righe vuote
+- Dati e regole condivisi in `linea.js` (computer, telefono, stampa)
+
 ## Versione 0.61 — depth chart da stampare e riunione sul tablet
 
 - **Depth chart da stampare** (`depth-stampa.js`): galleria di stampa → «👥 Depth chart». Stili: «Un foglio per lato» (Attacco, Difesa e un foglio con le unità degli special teams affiancate), «Attacco e difesa insieme» (A4 orizzontale), «Rosa per numero» (ogni giocatore e dove gioca: titolare in grassetto, riserve con 2ª/3ª). Ruoli divisi per reparto, titolari evidenziati; le caselle vuote restano libere da compilare a mano (con il depth chart vuoto esce un modulo con i ruoli dei tuoi schemi)
@@ -432,6 +440,8 @@ Senza questi dati l'app funziona in "modalità locale" (solo su questo computer)
 - `foglio-partita.js` — foglio partita da stampare e «Aggiungi dal foglio» (dal testo alla partita)
 - `uomo.js` — marcatura a uomo: collega un difensore alla pedina avversaria che marca
 - `depth-stampa.js` — depth chart da stampare (galleria di stampa)
+- `linea.js` — compiti di blocco della linea: regole, protezioni, sigle sotto le pedine (computer, telefono, stampa)
+- `linea-pc.js` — pannello «Linea» dell'editor, finestra «Protezioni» e foglio della OL da stampare
 - `riunione.js` / `riunione.css` — modalità riunione: schermo intero per il proiettore con lavagna e puntatore laser
 - `depth.js` — depth chart: rosa, posti delle pedine, chi va su ogni pedina e vista titolari/riserve (computer, telefono, stampa)
 - `depth-pc.js` — finestra del depth chart sul computer e pulsante 👥 nell'editor

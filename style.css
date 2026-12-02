@@ -3496,3 +3496,40 @@ html[data-tema="chiaro"] .mister-ombra { background: rgba(0, 0, 0, 0.18); }
 .depth-stampa-numero { text-align: center; font-weight: 800; }
 .depth-stampa-nome { font-weight: 700; }
 .depth-stampa-piede { margin: 3mm 0 0; font-size: 7pt; color: #69736F; }
+
+/* Compito di blocco sotto le pedine della linea (linea.js) */
+.giocatore .compito-pedina {
+  font-size: 0.62px; font-weight: 800; letter-spacing: 0.01em;
+  fill: var(--compito-pedina, #FFD23F);
+  stroke: var(--contorno-difesa); stroke-width: 0.2; stroke-linejoin: round; paint-order: stroke;
+  pointer-events: none;
+}
+html[data-tema="chiaro"] .giocatore .compito-pedina,
+.stampa.campo-chiaro .giocatore .compito-pedina { --compito-pedina: #8A4B00; }
+
+/* ==========================================================================
+   COMPITI DELLA LINEA DA STAMPARE (linea-pc.js)
+   ========================================================================== */
+.pagina-linea { padding: 10mm 10mm 7mm; }
+.pagina-linea .pagina-testa { margin-bottom: 4mm; }
+.linea-stampa-griglia { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 5mm; }
+.linea-stampa-scheda { display: flex; flex-direction: column; gap: 1.5mm; min-height: 0; border: 0.3mm solid #9AA3A0; border-radius: 2mm; padding: 3mm; color: var(--inchiostro); }
+.linea-stampa-titolo strong { display: block; font-size: 11pt; font-weight: 800; }
+.linea-stampa-titolo span { font-size: 7.5pt; color: #4A5450; }
+.linea-stampa-scheda .campo-stampa { width: 100%; height: auto; max-height: 52mm; }
+.linea-stampa-compiti { width: 100%; border-collapse: collapse; font-size: 8pt; table-layout: fixed; }
+.linea-stampa-compiti th { width: 16mm; text-align: left; padding: 0.8mm 1mm; font-weight: 800; }
+.linea-stampa-compiti td { padding: 0.8mm 1mm; border-bottom: 0.2mm solid #C9CFCC; height: 5mm; }
+.linea-stampa-compiti tr:first-child th, .linea-stampa-compiti tr:first-child td { border-top: 0.2mm solid #C9CFCC; }
+.linea-stampa-compiti th { border-bottom: 0.2mm solid #C9CFCC; }
+.linea-stampa-compiti td.nota { color: #4A5450; font-style: italic; }
+.linea-stampa-tabella { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5pt; color: var(--inchiostro); }
+.linea-stampa-tabella th { height: 7mm; padding: 0 1.5mm; text-align: left; font-size: 7.5pt; font-weight: 800; text-transform: uppercase; background: var(--inchiostro); color: #fff; border: 0.25mm solid var(--inchiostro); }
+.linea-stampa-tabella td { height: 6.4mm; padding: 0.4mm 1.5mm; border: 0.25mm solid #9AA3A0; vertical-align: middle; overflow: hidden; }
+.linea-stampa-tabella tr:nth-child(odd) td { background: rgba(0, 0, 0, 0.035); }
+.linea-stampa-tabella .col-schema { width: 52mm; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.linea-stampa-tabella .col-prot { width: 26mm; font-size: 7.5pt; }
+.linea-stampa-tabella .col-altri { width: 46mm; font-size: 7pt; }
+.linea-stampa-tabella td b { font-weight: 800; margin-right: 1mm; }
+.linea-stampa-tabella td small { font-size: 6.5pt; color: #4A5450; }
+.linea-stampa-legenda { margin: 3mm 0 0; font-size: 6.5pt; line-height: 1.4; color: #4A5450; }

@@ -416,6 +416,11 @@ function costruisciStampa(opzioni, contenitore = $("#stampa"), { anteprima = fal
 
 function costruisciPagine(opzioni, contenitore) {
   // Wristband, call sheet e scout cards hanno una loro impaginazione (partita.js)
+  if (opzioni.tipo === "linea") { // compiti della linea (linea-pc.js)
+    contenitore.innerHTML = "";
+    contenitore.className = `stampa campo-${opzioni.campo || "chiaro"} tipo-linea`;
+    return costruisciFoglioLinea(opzioni, contenitore);
+  }
   if (opzioni.tipo === "depth") { // depth chart (depth-stampa.js)
     contenitore.innerHTML = "";
     contenitore.className = "stampa tipo-depth";

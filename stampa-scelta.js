@@ -72,6 +72,14 @@ const SCHEDE_STAMPA = [
     ],
   },
   {
+    id: "linea", nome: "Linea (OL)", icona: "🧱", tipo: "linea", base: {},
+    descr: "I compiti di blocco di ogni uomo di linea, schema per schema",
+    stili: [
+      { id: "schede", nome: "Schede", descr: "4 per foglio: mini-schema e compiti", opz: { stileLinea: "schede" } },
+      { id: "tabella", nome: "Tabella", descr: "Una riga per schema, una colonna per lineman", opz: { stileLinea: "tabella" } },
+    ],
+  },
+  {
     id: "depth-chart", nome: "Depth chart", icona: "👥", tipo: "depth", base: {},
     descr: "Titolari e riserve per ogni ruolo: da appendere nello spogliatoio o dare allo staff",
     stili: [
@@ -135,6 +143,7 @@ function limiteAnteprima(opz) {
   if (opz.tipo === "callsheet") return 45;
   if (opz.tipo === "scout") return opz.scoutPerPagina === 2 ? 2 : 1;
   if (opz.tipo === "foglio" || opz.tipo === "depth") return 1;
+  if (opz.tipo === "linea") return opz.stileLinea === "tabella" ? 22 : 4;
   return opz.perPagina || 4;
 }
 
@@ -331,7 +340,7 @@ function aggiornaOpzioniTipo() {
   $("#opzioni-playbook").hidden = tipo !== "playbook";
   $("#opzioni-wristband").hidden = tipo !== "wristband";
   $("#opzioni-callsheet").hidden = tipo !== "callsheet";
-  $("#blocco-carta").hidden = tipo === "wristband" || tipo === "foglio" || tipo === "depth"; // misura fissa
+  $("#blocco-carta").hidden = tipo === "wristband" || tipo === "foglio" || tipo === "depth" || tipo === "linea"; // misura fissa
   $("#blocco-cosa").hidden = tipo === "foglio" || tipo === "depth"; // il foglio partita ha sempre le chiamate d'attacco, il depth chart tutto il playbook
   const perSituazione = tipo === "callsheet" && (stile.opz.gruppiCallsheet || "situazione") === "situazione";
   $("#riga-senza-situazione").hidden = !perSituazione;
@@ -344,7 +353,16 @@ function aggiornaOpzioniTipo() {
   info.innerHTML = "";
   info.className = "info-tipo";
   const schemi = schemiDaStampare(cosaScelta());
-  if (tipo === "depth") {
+  if (tipo === "linea") {
+    const pb = Playbook.trova(playbookCorrente.id) || playbookCorrente;
+    const attacco = schemi.filter((s) => s.lato === "attacco");
+    const conCompiti = attacco.filter((s) => Linea.compiti(s, pb).size).length;
+    info.textContent = `${attacco.length} schemi d'attacco, ${conCompiti} con i compiti della linea. Quelli senza escono con le righe vuote, da scrivere a mano.`;
+    if (!conCompiti) {
+      info.classList.add("da-fare");
+      info.textContent = "Nessuno schema ha ancora i compiti della linea: si scrivono nell'editor, pannello «Linea» (regola per ogni uomo di linea, o una protezione). Intanto esce il foglio da compilare a mano.";
+    }
+  } else if (tipo === "depth") {
     const pb = Playbook.trova(playbookCorrente.id) || playbookCorrente;
     if (Depth.attivo(pb)) info.textContent = `${(pb.rosa || []).length} giocatori in rosa. Le caselle vuote restano libere, da compilare a mano.`;
     else {
@@ -429,7 +447,7 @@ $("#foglio-stampa").addEventListener("submit", (e) => {
     return;
   }
   // Si ricordano le scelte (non lo stile del singolo tipo: è in opzioniStampa.stili)
-  const { perInserto, lista, gruppiCallsheet, appunti, scoutPerPagina, capovolta, wristband, miniSchemi, stileFoglio, stileDepth, ...daRicordare } = opz;
+  const { perInserto, lista, gruppiCallsheet, appunti, scoutPerPagina, capovolta, wristband, miniSchemi, stileFoglio, stileDepth, stileLinea, ...daRicordare } = opz;
   opzioniStampa = { ...daRicordare, scheda: schedaStampa.id, stili: opzioniStampa.stili || {} };
   scriviLocale("playbook.opzioni-stampa", opzioniStampa);
   chiudiFoglioStampa();

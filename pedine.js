@@ -47,6 +47,18 @@ function scriviPedina(el, g, { miniatura = false } = {}) {
     }, el);
     nome.textContent = scritta.nome;
   }
+  // Il compito di blocco (linea.js): la sigla della regola, sotto il nome
+  const compito = !miniatura && typeof Linea !== "undefined" ? Linea.sigla(g) : "";
+  if (compito) {
+    const base = g.forma === "lettera" ? 1.35 : RAGGIO_GIOCATORE + 0.5;
+    const c = crea("text", {
+      class: "compito-pedina",
+      y: base + (scritta.nome ? 0.85 : 0),
+      "text-anchor": "middle",
+      "dominant-baseline": "central",
+    }, el);
+    c.textContent = compito;
+  }
   return testo;
 }
 

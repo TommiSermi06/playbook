@@ -54,6 +54,7 @@ function disegnaCampo(svg, schema, { miniatura = false, selezionato = null, stam
 function disegnaCampoDentro(svg, schema, { miniatura, selezionato, stampa, vivo }) {
   svg.innerHTML = "";
   if (typeof Depth !== "undefined") Depth.prepara(schema); // chi va su ogni pedina (depth chart)
+  if (typeof Linea !== "undefined") Linea.prepara(schema); // compiti di blocco sotto le pedine (linea.js)
   svg.setAttribute("viewBox", `0 0 ${LARGHEZZA_CAMPO} ${ALTEZZA_CAMPO}`);
 
   // Prato
@@ -554,6 +555,7 @@ function ridisegna() {
   mostraPannelloAvversari();
   if (typeof mostraSezioneSchema === "function") mostraSezioneSchema();
   if (typeof DepthPC !== "undefined") DepthPC.aggiornaPulsanteVista();
+  if (typeof LineaPC !== "undefined") LineaPC.mostra();
 }
 
 /* ---------- Salvataggio automatico ----------
@@ -1229,6 +1231,7 @@ function istantanea() {
     annotazioni: schemaCorrente.annotazioni || [],
     avversari: schemaCorrente.avversari || [],
     avversariNascosti: Boolean(schemaCorrente.avversariNascosti),
+    protezione: schemaCorrente.protezione || null,
   });
 }
 
@@ -1240,7 +1243,8 @@ function ricordaStato(foto = istantanea()) {
 }
 
 function ripristina(foto) {
-  const { formato, formazione, giocatori, ribaltato, annotazioni, avversari, avversariNascosti } = JSON.parse(foto);
+  const { formato, formazione, giocatori, ribaltato, annotazioni, avversari, avversariNascosti, protezione } = JSON.parse(foto);
+  if (protezione) schemaCorrente.protezione = protezione; else delete schemaCorrente.protezione;
   schemaCorrente.annotazioni = annotazioni || [];
   schemaCorrente.avversari = avversari || [];
   schemaCorrente.avversariNascosti = Boolean(avversariNascosti);

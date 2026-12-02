@@ -79,6 +79,7 @@ function disegnaCampo(svg, schema, opzioni = {}) {
 
 function disegnaCampoDentro(svg, schema, { miniatura = false, anima = false, ritaglio = false, logo = null, selezionato = null, viewBox = null } = {}) {
   if (typeof Depth !== "undefined") Depth.prepara(schema); // chi va su ogni pedina (depth chart)
+  if (typeof Linea !== "undefined") Linea.prepara(schema); // compiti di blocco sotto le pedine (../linea.js)
   svg.innerHTML = "";
   svg.setAttribute("viewBox", `0 0 ${LARGHEZZA_CAMPO} ${ALTEZZA_CAMPO}`);
 

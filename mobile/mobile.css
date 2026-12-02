@@ -838,3 +838,9 @@ a.riga { display: flex; }
 
 /* Marcatura a uomo (../avversari.js): tratteggio senza freccia */
 .linea-uomo { stroke: var(--ruolo-db); stroke-width: 0.22; stroke-dasharray: 0.55 0.4; stroke-linecap: round; opacity: 0.9; }
+/* Compito di blocco sotto le pedine della linea (../linea.js) */
+.giocatore .compito-pedina {
+  font-size: 0.62px; font-weight: 800; fill: #FFD23F;
+  stroke: var(--contorno-difesa); stroke-width: 0.2; stroke-linejoin: round; paint-order: stroke;
+  pointer-events: none; font-family: -apple-system, system-ui, sans-serif;
+}
