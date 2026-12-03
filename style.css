@@ -3041,6 +3041,7 @@ html[data-tema="chiaro"] .giocatore .nome-pedina,
 
 /* Passo 2 */
 .testa-passo-stampa { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.testa-passo-stampa .chiudi-finestra { justify-self: end; }
 .testa-passo-stampa .dialogo-titolo { margin: 0; }
 .btn-indietro-stampa { justify-self: start; color: var(--accento); font-weight: 600; font-size: 13px; padding: 4px 0; }
 .stili-stampa { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 6px; }
@@ -3206,7 +3207,6 @@ body.blocco-modifiche #btn-libreria { display: none; }
 .dialogo-libreria {
   width: min(940px, 94vw); max-height: 92vh; display: flex; flex-direction: column; gap: 10px; text-align: left;
 }
-.dialogo-libreria .dialogo-titolo, .dialogo-libreria .dialogo-testo { text-align: center; }
 .dialogo-libreria .dialogo-testo { margin: -4px 0 0; }
 .libreria-comandi { display: flex; gap: 12px; }
 .libreria-comandi .segmentato { flex: 1; margin: 0; }
@@ -3733,3 +3733,22 @@ html[data-tema="chiaro"] .end-zone-scritta, .stampa .end-zone-scritta { fill: rg
   border-radius: 10px; background: var(--sfondo-card);
 }
 .griglia-scorciatoie kbd { justify-self: end; white-space: nowrap; }
+
+/* ==========================================================================
+   FINESTRE: tutte uguali (titolo a sinistra, ✕ in alto a destra)
+   Le finestre grandi (Stampa, Libreria, Condividi) come Piani, Scouting,
+   Depth chart…; le piccole di conferma restano con i pulsanti in basso.
+   ========================================================================== */
+.testa-finestra { display: flex; align-items: center; gap: 12px; margin: -4px 0 2px; }
+.testa-finestra .dialogo-titolo { flex: 1; margin: 0; font-size: 19px; text-align: left !important; letter-spacing: -0.01em; }
+.chiudi-finestra { flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.chiudi-finestra:hover { background: var(--separatore); color: var(--testo); }
+.dialogo-stampa #passo-galleria > .dialogo-testo,
+.dialogo-libreria > .dialogo-testo,
+.dialogo-condividi .dialogo-testo { text-align: left; }
+.dialogo-pulsanti.pulsanti-a-destra { display: flex; justify-content: flex-end; }
+.menu-scheda .menu-separatore { height: 1px; margin: 5px 6px; background: var(--separatore); }
+.menu-scheda .menu-gruppo {
+  padding: 6px 10px 2px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--testo-secondario);
+}

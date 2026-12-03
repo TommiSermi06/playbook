@@ -162,3 +162,16 @@ body.blc-aperto { overflow: hidden; }
 .blc-proposta.dentro { position: static; width: auto; margin: 10px 16px; transform: none; box-shadow: none; background: var(--sfondo-card, #1D2521); color: var(--testo, #F2F5F3); border-color: var(--separatore, rgba(255, 255, 255, 0.1)); }
 .blc-proposta.dentro.visibile { transform: none; }
 .blc-proposta > span { flex: 1 1 220px; line-height: 1.4; }
+
+/* Impostazioni «PIN e Face ID» e proposta nella home: con i colori del tema
+   dell'app (chiaro o scuro, anche «Automatico» sul telefono). La lavagna
+   d'accesso invece resta sempre scura. */
+.blc-imp { background: var(--sfondo-card, #1D2521); color: var(--testo, #F2F5F3); }
+.blc-imp-x { background: var(--sfondo-grigio, rgba(255, 255, 255, 0.08)); color: var(--testo-secondario, rgba(226, 235, 230, 0.7)); }
+.blc-imp-testo, .blc-imp-voce span { color: var(--testo-secondario, rgba(226, 235, 230, 0.6)); }
+.blc-imp-riga { border-top-color: var(--separatore, rgba(255, 255, 255, 0.08)); }
+.blc-imp .blc-imp-btn, .blc-proposta.dentro .blc-imp-btn { background: var(--sfondo-grigio, rgba(255, 255, 255, 0.08)); color: var(--testo, #F2F5F3); }
+.blc-imp .blc-imp-btn.primario, .blc-proposta .blc-imp-btn.primario { background: var(--accento, #FF9F1C); color: var(--testo-su-accento, #1A1205); }
+.blc-imp-form input { border-color: var(--separatore, rgba(255, 255, 255, 0.12)); background: var(--sfondo-grigio, rgba(255, 255, 255, 0.06)); color: var(--testo, #F2F5F3); }
+.blc-imp-ok { color: var(--verde, #3DDC84); }
+.blc-imp-err { color: var(--rosso, #FF8A7A); }

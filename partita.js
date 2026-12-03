@@ -381,7 +381,7 @@ function costruisciCallSheet(opzioni, contenitore) {
       griglia.appendChild(elemento("p", "callsheet-vuoto", (opzioni.gruppiCallsheet || "situazione") === "situazione"
         ? "Nessuno schema ha una situazione: aprili e scegli 1° & 10, 3° & corto, Red zone…"
         : opzioni.gruppiCallsheet === "difesa"
-          ? "Nessuno schema ha «Funziona contro»: segnalo nel pannello dello schema o nella tabella «🎯 Cosa batte cosa»."
+          ? "Nessuno schema ha «Funziona contro»: segnalo nel pannello dello schema o nella tabella «🆚 Cosa batte cosa»."
           : "Nessuno schema da mettere nel call sheet."));
     }
     pag.appendChild(griglia);

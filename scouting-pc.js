@@ -205,7 +205,7 @@ const ScoutPC = (() => {
       }));
     }
     barra.appendChild(el("span", "piani-conta", ""));
-    barra.appendChild(bottone("🎯 Cosa batte cosa", "quiz-secondario", () => ControPC.apriTabella(pb()), "Segna quali schemi funzionano contro quali difese"));
+    barra.appendChild(bottone("🆚 Cosa batte cosa", "quiz-secondario", () => ControPC.apriTabella(pb()), "Segna quali schemi funzionano contro quali difese"));
     const piano = ((pb() || {}).piani || []).find((p) => Scout.normale(p.avversario) === Scout.normale(avv));
     barra.appendChild(bottone(piano ? `📋 Piano vs ${avv}` : "📋 Crea il piano", "quiz-pieno", () => {
       chiudi();
@@ -710,7 +710,7 @@ const ScoutPC = (() => {
    «FUNZIONA CONTRO»: quali difese batte ogni schema d'attacco
    schema.contro = ["c1", "c3", "blitz", "f:4-3"]
    - nel pannello dello schema (card «Funziona contro»);
-   - in una tabella con tutti gli schemi («🎯 Cosa batte cosa»).
+   - in una tabella con tutti gli schemi («🆚 Cosa batte cosa»).
    ========================================================================== */
 const ControPC = (() => {
   function el(tag, classe, testo) {
@@ -762,7 +762,7 @@ const ControPC = (() => {
       box.appendChild(g);
     }
     if (!sola) {
-      const link = el("button", "btn-mini", "🎯 Tabella per tutti gli schemi…");
+      const link = el("button", "btn-mini", "🆚 Tabella per tutti gli schemi…");
       link.type = "button";
       link.addEventListener("click", () => apriTabella(Playbook.trova(playbookCorrente.id) || playbookCorrente));
       box.appendChild(link);
@@ -779,7 +779,7 @@ const ControPC = (() => {
       velo.hidden = true;
       const foglio = el("div", "quiz-foglio piani-foglio aperto contro-foglio");
       const testa = el("div", "quiz-testa");
-      testa.appendChild(el("h2", "quiz-titolo", "🎯 Cosa batte cosa"));
+      testa.appendChild(el("h2", "quiz-titolo", "🆚 Cosa batte cosa"));
       const x = el("button", "quiz-chiudi", "✕");
       x.type = "button";
       x.setAttribute("aria-label", "Chiudi");

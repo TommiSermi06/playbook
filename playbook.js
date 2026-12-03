@@ -315,39 +315,53 @@ function apriMenuScheda(bottone, pb) {
   menu.className = "menu-scheda";
   menu.id = "menu-scheda";
   // Un playbook condiviso con me: lo modifico, ma lo gestisce il proprietario
-  const voci = pb.proprietario ? [
-    ["Apri", () => apriPlaybook(pb.id)],
-    ["Duplica (una copia tutta mia)", () => duplicaPlaybook(pb)],
-    ["Copia schemi in un altro playbook…", () => apriCopiaDa(pb)],
-    ["Partite e statistiche…", () => PartitePC.apri(pb)],
-    ["Scouting avversari…", () => ScoutPC.apri(pb)],
-    ["Piani partita…", () => Piani.apri(pb)],
-    ["Depth chart…", () => DepthPC.apri(pb)],
-    ["Quiz dei giocatori…", () => apriQuiz(pb)],
-    ["Esporta (copia di sicurezza)", () => esportaPlaybook(pb)],
-    ["Lascia il playbook…", () => lasciaPlaybook(pb), "distruttiva"],
-  ] : [
-    ["Apri", () => apriPlaybook(pb.id)],
-    ["Rinomina…", () => apriFoglioPlaybook(pb)],
-    ["Condividi e co-allenatori…", () => apriFoglioCondividi(pb)],
-    ["Partite e statistiche…", () => PartitePC.apri(pb)],
-    ["Scouting avversari…", () => ScoutPC.apri(pb)],
-    ["Piani partita…", () => Piani.apri(pb)],
-    ["Depth chart…", () => DepthPC.apri(pb)],
-    ["Quiz dei giocatori…", () => apriQuiz(pb)],
-    ["Duplica", () => duplicaPlaybook(pb)],
-    ["Copia schemi in un altro playbook…", () => apriCopiaDa(pb)],
-    ["Rinomina un ruolo…", () => apriRinominaRuolo(pb)],
-    ["Applica dati da file (numeri, situazioni, categorie, tag)…", () => scegliFilePartita(pb)],
-    ["Esporta (copia di sicurezza)", () => esportaPlaybook(pb)],
-    ["Elimina…", () => eliminaPlaybook(pb), "distruttiva"],
+  // A gruppi: la settimana della squadra, il playbook, gli strumenti; «Apri» solo se non è già aperto
+  const giaAperto = playbookCorrente && playbookCorrente.id === pb.id && !document.body.classList.contains("in-home");
+  const squadra = [
+    ["📋 Piani partita…", () => Piani.apri(pb)],
+    ["🔎 Scouting avversari…", () => ScoutPC.apri(pb)],
+    ["📊 Partite e statistiche…", () => PartitePC.apri(pb)],
+    ["👥 Depth chart…", () => DepthPC.apri(pb)],
+    ["🎓 Quiz dei giocatori…", () => apriQuiz(pb)],
   ];
-  for (const [testo, azione, classe] of voci) {
-    const b = document.createElement("button");
-    b.textContent = testo;
-    if (classe) b.className = classe;
-    b.addEventListener("click", (e) => { e.stopPropagation(); chiudiMenuScheda(); azione(); });
-    menu.appendChild(b);
+  const gruppi = pb.proprietario ? [
+    [null, giaAperto ? [] : [["Apri", () => apriPlaybook(pb.id)]]],
+    ["La settimana", squadra],
+    ["Playbook", [
+      ["Duplica (una copia tutta mia)", () => duplicaPlaybook(pb)],
+      ["Copia schemi in un altro playbook…", () => apriCopiaDa(pb)],
+      ["Esporta (copia di sicurezza)", () => esportaPlaybook(pb)],
+    ]],
+    [null, [["Lascia il playbook…", () => lasciaPlaybook(pb), "distruttiva"]]],
+  ] : [
+    [null, giaAperto ? [] : [["Apri", () => apriPlaybook(pb.id)]]],
+    ["La settimana", squadra],
+    ["Playbook", [
+      ["Rinomina…", () => apriFoglioPlaybook(pb)],
+      ["Condividi e co-allenatori…", () => apriFoglioCondividi(pb)],
+      ["Duplica", () => duplicaPlaybook(pb)],
+      ["Copia schemi in un altro playbook…", () => apriCopiaDa(pb)],
+      ["Esporta (copia di sicurezza)", () => esportaPlaybook(pb)],
+    ]],
+    ["Strumenti", [
+      ["Rinomina un ruolo…", () => apriRinominaRuolo(pb)],
+      ["Applica dati da file (numeri, situazioni, categorie, tag)…", () => scegliFilePartita(pb)],
+    ]],
+    [null, [["Elimina…", () => eliminaPlaybook(pb), "distruttiva"]]],
+  ];
+  let primo = true;
+  for (const [titolo, voci] of gruppi) {
+    if (!voci.length) continue;
+    if (!primo) menu.appendChild(Object.assign(document.createElement("div"), { className: "menu-separatore" }));
+    primo = false;
+    if (titolo) menu.appendChild(Object.assign(document.createElement("div"), { className: "menu-gruppo", textContent: titolo }));
+    for (const [testo, azione, classe] of voci) {
+      const b = document.createElement("button");
+      b.textContent = testo;
+      if (classe) b.className = classe;
+      b.addEventListener("click", (e) => { e.stopPropagation(); chiudiMenuScheda(); azione(); });
+      menu.appendChild(b);
+    }
   }
   document.body.appendChild(menu);
   const r = bottone.getBoundingClientRect();
@@ -362,6 +376,10 @@ function chiudiMenuScheda() {
 document.addEventListener("pointerdown", (e) => {
   if (!e.target.closest("#menu-scheda") && !e.target.closest(".scheda-altro") && !e.target.closest("#btn-menu-playbook")) chiudiMenuScheda();
 });
+// Esc chiude il menu (come tutte le finestre)
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("#menu-scheda")) { e.preventDefault(); e.stopPropagation(); chiudiMenuScheda(); }
+}, true);
 
 /* ---------- Aprire un playbook ---------- */
 function apriPlaybook(id) {

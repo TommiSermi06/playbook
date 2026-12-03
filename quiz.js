@@ -403,7 +403,7 @@ const Quiz = (() => {
   /* ---------- 1. Inizio: chi sei e che quiz vuoi ---------- */
   function mostraInizio() {
     q.domande = null; q.corrente = null;
-    const corpo = pagina("🎯 Quiz del playbook");
+    const corpo = pagina("🎓 Quiz del playbook");
     const quante = quanteDomande(q.schemi);
     if (!quante.schemi && !quante.route) {
       corpo.appendChild(el("p", "quiz-testo",
@@ -617,9 +617,9 @@ const Quiz = (() => {
   /* ---------- Coach: risultati della squadra ---------- */
   async function mostraRisultati() {
     q.domande = null; q.corrente = null;
-    const corpo = pagina("🎯 Quiz dei giocatori");
+    const corpo = pagina("🎓 Quiz dei giocatori");
     corpo.appendChild(el("p", "quiz-testo",
-      "I giocatori fanno il quiz dal link condiviso del playbook (pulsante 🎯 Quiz). Qui vedi chi l'ha fatto e gli schemi sbagliati più spesso."));
+      "I giocatori fanno il quiz dal link condiviso del playbook (pulsante 🎓 Quiz). Qui vedi chi l'ha fatto e gli schemi sbagliati più spesso."));
     const azioni = el("div", "quiz-azioni in-alto");
     azioni.appendChild(bottone("Prova il quiz", "quiz-pieno", mostraInizio));
     corpo.appendChild(azioni);

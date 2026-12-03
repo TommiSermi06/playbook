@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="mobile.css?v=m19">
   <link rel="stylesheet" href="../quiz.css?v=m1">
   <link rel="stylesheet" href="../partite.css?v=m1">
-  <link rel="stylesheet" href="../blocco.css?v=m1">
+  <link rel="stylesheet" href="../blocco.css?v=m2">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
 </head>
 <body>
@@ -112,7 +112,7 @@
     <div class="gruppo" id="riga-quiz" style="margin-top: 10px" hidden>
       <button class="riga toccabile" id="btn-quiz-m">
         <span class="riga-testi">
-          <span class="riga-titolo">🎯 <span id="titolo-quiz-m">Quiz del playbook</span></span>
+          <span class="riga-titolo">🎓 <span id="titolo-quiz-m">Quiz del playbook</span></span>
           <span class="riga-sotto" id="sotto-quiz-m">Mettiti alla prova sugli schemi</span>
         </span>
         <svg class="freccia" width="8" height="13" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
@@ -323,7 +323,7 @@
   <!-- ================= FOGLI DAL BASSO ================= -->
   <div class="foglio" id="foglio-formazioni" hidden>
     <div class="maniglia-foglio"></div>
-    <div class="foglio-testa"><span></span><strong>Formazione</strong><button class="btn-barra toccabile" data-chiudi-foglio>Chiudi</button></div>
+    <div class="foglio-testa"><span></span><strong>Formazione</strong><button class="btn-barra toccabile" data-chiudi-foglio>Fine</button></div>
     <div id="lista-formazioni-m"></div>
   </div>
   <div class="foglio" id="foglio-pedine" hidden>
@@ -334,7 +334,7 @@
   </div>
   <div class="foglio" id="foglio-tracce" hidden>
     <div class="maniglia-foglio"></div>
-    <div class="foglio-testa"><span></span><strong id="titolo-tracce">Traccia</strong><button class="btn-barra toccabile" data-chiudi-foglio>Chiudi</button></div>
+    <div class="foglio-testa"><span></span><strong id="titolo-tracce">Traccia</strong><button class="btn-barra toccabile" data-chiudi-foglio>Fine</button></div>
     <div id="lista-tracce"></div>
   </div>
 
@@ -441,7 +441,7 @@
 
   <div class="foglio" id="foglio-calcio" hidden>
     <div class="maniglia-foglio"></div>
-    <div class="foglio-testa"><span></span><strong>Fine del drive</strong><button class="btn-barra toccabile" data-chiudi-foglio>Annulla</button></div>
+    <div class="foglio-testa"><button class="btn-barra toccabile" data-chiudi-foglio style="justify-self: start">Annulla</button><strong>Fine del drive</strong><span></span></div>
     <div class="gruppo" id="calcio-scelte"></div>
   </div>
 
@@ -499,7 +499,7 @@
   <script src="../animazione.js?v=m14"></script>
   <script src="../speciali.js?v=m15"></script>
   <script src="../cloud.js?v=m3"></script>
-  <script src="../quiz.js?v=m1"></script>
+  <script src="../quiz.js?v=m2"></script>
   <script src="../partite.js?v=m2"></script>
   <!-- ...e la logica tutta nuova per il telefono -->
   <script src="../blocco.js?v=m1"></script>

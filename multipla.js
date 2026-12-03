@@ -203,7 +203,7 @@ const Multipla = (() => {
     foglio.setAttribute("role", "dialog");
     foglio.setAttribute("aria-label", "Modifica più schemi");
     const testa = el("div", "quiz-testa");
-    testa.appendChild(el("h2", "quiz-titolo", `Modifica ${tot} ${tot === 1 ? "schema" : "schemi"}`));
+    testa.appendChild(el("h2", "quiz-titolo", `☑ Modifica ${tot} ${tot === 1 ? "schema" : "schemi"}`));
     testa.appendChild(bottone("quiz-chiudi", "✕", chiudiFinestra));
     const corpo = el("div", "quiz-corpo multipla-corpo");
     const nomi = schemi.slice(0, 6).map((s) => (s.chiamata ? `#${s.chiamata} ` : "") + (s.nome || "Senza nome")).join(", ") + (tot > 6 ? ` e altri ${tot - 6}` : "");
@@ -418,6 +418,10 @@ const Multipla = (() => {
   }
 
   /* ---------- Tastiera ---------- */
+  // Esc chiude la finestra «Modifica» anche se il cursore non è dentro
+  document.addEventListener("keydown", (e) => {
+    if (velo && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); chiudiFinestra(); }
+  }, true);
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || !attivo() || velo) return;
     if (document.querySelector(".quiz-velo:not([hidden]), .ricerca-velo") || !document.getElementById("dialogo").hidden) return;

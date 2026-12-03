@@ -32,7 +32,7 @@ const Copia = (() => {
       velo.hidden = true;
       const foglio = el("div", "quiz-foglio");
       const testa = el("div", "quiz-testa");
-      testa.appendChild(el("h2", "quiz-titolo", "Copia in un altro playbook"));
+      testa.appendChild(el("h2", "quiz-titolo", "↪ Copia in un altro playbook"));
       const x = el("button", "quiz-chiudi", "✕");
       x.type = "button";
       x.setAttribute("aria-label", "Chiudi");

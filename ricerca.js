@@ -35,7 +35,7 @@ const Ricerca = (() => {
       ["📽 Riunione", "presenta proiettore lavagna", () => Riunione.apri(), schema],
       ["📋 Piani partita", "piano game plan avversario", () => Piani.apri(pb), pb],
       ["🔎 Scouting avversari", "scout video hudl tendenze", () => ScoutPC.apri(pb), pb],
-      ["🎯 Cosa batte cosa", "coperture funziona contro", () => ControPC.apriTabella(pb), pb],
+      ["🆚 Cosa batte cosa", "coperture funziona contro", () => ControPC.apriTabella(pb), pb],
       ["👥 Depth chart", "titolari riserve rosa", () => DepthPC.apri(pb), pb],
       ["🧱 Protezioni della linea", "linea ol slide", () => LineaPC.apriProtezioni(), pb && proprietario() && (pb.protezioni || []).length],
       ["📊 Partite e statistiche", "report gara", () => PartitePC.apri(pb), pb],

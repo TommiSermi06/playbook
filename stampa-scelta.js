@@ -441,6 +441,7 @@ for (const id of ["#stampa-copie", "#stampa-senza-situazione", "#stampa-note-cal
 $("#btn-stampa").addEventListener("click", apriFoglioStampa);
 $("#btn-stampa-chiudi").addEventListener("click", chiudiFoglioStampa);
 $("#btn-stampa-annulla").addEventListener("click", chiudiFoglioStampa);
+$("#btn-stampa-x").addEventListener("click", chiudiFoglioStampa);
 $("#btn-stampa-indietro").addEventListener("click", () => { mostraPasso("galleria"); disegnaGalleria(); });
 
 $("#foglio-stampa").addEventListener("submit", (e) => {

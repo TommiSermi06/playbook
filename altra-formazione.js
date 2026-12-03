@@ -129,7 +129,7 @@ const AltraFormazione = (() => {
     const foglio = el("div", "quiz-foglio altra-foglio");
     foglio.setAttribute("role", "dialog");
     const testa = el("div", "quiz-testa");
-    testa.appendChild(el("h2", "quiz-titolo", "Stesso schema da un'altra formazione"));
+    testa.appendChild(el("h2", "quiz-titolo", "⇄ Stesso schema da un'altra formazione"));
     const x = el("button", "quiz-chiudi", "✕");
     x.type = "button";
     x.setAttribute("aria-label", "Chiudi");
@@ -238,6 +238,11 @@ const AltraFormazione = (() => {
     velo.remove();
     velo = null;
   }
+
+  // Esc chiude anche se il cursore non è dentro la finestra (come le altre finestre)
+  document.addEventListener("keydown", (e) => {
+    if (velo && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); chiudi(); }
+  }, true);
 
   const pulsante = document.getElementById("btn-altra-formazione");
   if (pulsante) pulsante.addEventListener("click", () => apri());

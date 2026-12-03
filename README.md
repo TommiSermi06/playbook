@@ -3,6 +3,15 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.70 — finestre tutte uguali, su computer e telefono
+
+- **Esc e clic fuori** chiudono tutte le finestre e i menu (prima non andavano in «Stesso schema da un'altra formazione» e nel menu ⋯ del playbook). La riunione, a schermo intero, si chiude con Esc o «✕ Esci»
+- **Finestre grandi** (Stampa, Libreria, Condividi) come Piani, Scouting, Depth chart: titolo a sinistra con l'icona e **✕ in alto a destra** al posto del «Chiudi» in fondo. Le finestre piccole di conferma restano con «Annulla» a sinistra e l'azione a destra
+- **Menu ⋯ del playbook a gruppi**: «La settimana» (piani, scouting, partite, depth chart, quiz), «Playbook», «Strumenti», poi «Elimina»; «Apri» solo se il playbook non è già aperto
+- **Icone senza doppioni**: 🎓 Quiz, 🆚 Cosa batte cosa (🎯 resta solo per la categoria «Passaggio»); ↪ Copia, ⇄ Altra formazione, ☑ Modifica più schemi
+- **PIN e Face ID** segue il tema (prima era sempre scura)
+- **Telefono**: «Più tardi» leggibile col tema chiaro; nei fogli «Fine» quando le scelte valgono subito (Formazione, Traccia, Giocatori, Account) e «Annulla» sempre a sinistra (anche in «Fine del drive»)
+
 ## Versione 0.69 — rifiniture: pannello più corto, testata, ordine uguale ovunque
 
 - **Pannello di destra a riquadri** (`pannello.js`): clic sul titolo di un riquadro per chiuderlo o riaprirlo; l'app ricorda come l'hai lasciato (su questo dispositivo). Di partenza sono chiusi «Difesa/Attacco avversario», «Funziona contro» e «Commenti dello staff». Un riquadro chiuso mostra accanto al titolo cosa c'è dentro (es. «C1 · C3», «#12 · 2 situazioni», «💬 3»)
