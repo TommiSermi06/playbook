@@ -10,6 +10,11 @@
    Tasti (fuori dalle caselle di testo): Spazio play/pausa, ← → 5 secondi
    (con Maiusc 1), 1–4 il down, Invio aggiunge l'azione, Esc indietro.
    ========================================================================== */
+
+/* Analisi automatica del video (🤖, scouting-auto.js): nascosta su richiesta
+   del coach perché sulle riprese vere non legge abbastanza bene. Il codice
+   resta: per riaccenderla, true qui e lo script scouting-auto.js in index.html. */
+const ANALISI_AUTOMATICA = false;
 const ScoutPC = (() => {
   let idPb = null, avv = null, idVideo = null, modificaId = null;
   let f = {}; // l'azione che stai segnando
@@ -258,7 +263,7 @@ const ScoutPC = (() => {
     }
     // File e Hudl
     const righe = el("div", "scout-video-righe");
-    if (qui && puoModificare()) {
+    if (ANALISI_AUTOMATICA && typeof ScoutAutoPC !== "undefined" && qui && puoModificare()) {
       const r = Partite.trova(rec.id);
       const inSospeso = r && r.auto && r.auto.righe && r.auto.righe.length;
       righe.appendChild(bottone(inSospeso ? `🤖 Riprendi la revisione (${r.auto.righe.filter((x) => !x.tolta).length} azioni)` : "🤖 Analizza il video da solo", "quiz-pieno scout-auto-btn", () => {

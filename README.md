@@ -3,6 +3,10 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.73 — analisi automatica del video nascosta
+
+- **🤖 Analizza il video da solo** è nascosta: sulle riprese vere non leggeva abbastanza bene. Lo scouting resta com'era: video sul computer o link Hudl, e le azioni si segnano a mano (le azioni già salvate dall'analisi restano). Il codice è ancora in `scouting-auto.js`: per riaccenderla, `ANALISI_AUTOMATICA = true` in `scouting-pc.js` e lo script di nuovo in `index.html`
+
 ## Versione 0.72 — RB rosa shocking
 
 - Il colore del **back** (RB, FB e chi ritorna i calci negli special teams) è **rosa shocking** in tutta l'app: computer (tema scuro e chiaro), telefono, riunione e stampa (sulla carta un rosa un po' più scuro). Il verde del pallino «sincronizzato» e dei messaggi «fatto» resta verde
