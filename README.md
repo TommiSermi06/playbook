@@ -3,6 +3,10 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.71 — campo verde col tema chiaro
+
+- **Tema chiaro**: il campo è verde erba con linee, tacche e numeri bianchi, come un campo vero (prima era quasi bianco); il RB è un verde più scuro per staccare dal prato; nell'end zone linee e scritta bianche. Il tema scuro resta com'era, e la **stampa resta bianca** (meno inchiostro)
+
 ## Versione 0.70 — finestre tutte uguali, su computer e telefono
 
 - **Esc e clic fuori** chiudono tutte le finestre e i menu (prima non andavano in «Stesso schema da un'altra formazione» e nel menu ⋯ del playbook). La riunione, a schermo intero, si chiude con Esc o «✕ Esci»

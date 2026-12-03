@@ -2842,12 +2842,13 @@ html[data-tema="chiaro"] {
   --ombra: 0 1px 2px rgba(0, 0, 0, 0.08);
   --ombra-dialogo: 0 24px 70px rgba(0, 0, 0, 0.2);
 
-  /* Campo chiaro: erba chiara, linee e ruoli più scuri */
-  --prato: #E5EFE8;
-  --prato-striscia: #DAE8DE;
-  --linee-campo: rgba(0, 0, 0, 0.17);
-  --tacche-campo: rgba(0, 0, 0, 0.16);
-  --numeri-campo: rgba(0, 0, 0, 0.26);
+  /* Campo chiaro: verde erba con linee e numeri bianchi, come un campo vero
+     (la stampa resta bianca: .stampa.campo-chiaro) */
+  --prato: #9CCFA3;
+  --prato-striscia: #90C797;
+  --linee-campo: rgba(255, 255, 255, 0.8);
+  --tacche-campo: rgba(255, 255, 255, 0.7);
+  --numeri-campo: rgba(255, 255, 255, 0.9);
   --linea-scrimmage: #1C74D4;
   --linea-primo-down: #E08600;
   --pallone: #8A4A1C;
@@ -2856,7 +2857,7 @@ html[data-tema="chiaro"] {
   --selezione: #15191A;
   --ruolo-linea: #5F6B66;
   --ruolo-qb: #E07E00;
-  --ruolo-back: #1E9E57;
+  --ruolo-back: #0E7A3C; /* più scuro: stacca dal prato verde */
   --ruolo-ricevitori: #1679C2;
   --ruolo-dl: #D33A2E;
   --ruolo-lb: #E07000;
@@ -3551,9 +3552,12 @@ body.sola-lettura #btn-menu-playbook { display: none; }
 .linea-meta { stroke: #FFFFFF; stroke-width: 0.5; }
 .linea-fondo { stroke: rgba(255, 255, 255, 0.85); stroke-width: 0.3; }
 .pilone { fill: #FF7A1A; }
-html[data-tema="chiaro"] .end-zone-scritta, .stampa .end-zone-scritta { fill: rgba(0, 0, 0, 0.12); }
-.stampa .linea-meta, html[data-tema="chiaro"] .linea-meta { stroke: #15191A; }
-.stampa .linea-fondo, html[data-tema="chiaro"] .linea-fondo { stroke: rgba(0, 0, 0, 0.6); }
+/* Stampa (campo bianco): linee scure. Tema chiaro (campo verde): bianche come al buio */
+.stampa .end-zone-scritta { fill: rgba(0, 0, 0, 0.12); }
+.stampa .linea-meta { stroke: #15191A; }
+.stampa .linea-fondo { stroke: rgba(0, 0, 0, 0.6); }
+html[data-tema="chiaro"] .end-zone-scritta { fill: rgba(255, 255, 255, 0.4); }
+html[data-tema="chiaro"] .end-zone-riga { stroke: rgba(255, 255, 255, 0.18); }
 .freccia-blocco { fill: none; stroke: var(--ruolo-linea); stroke-width: 0.22; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .freccia-blocco.t { stroke-width: 0.26; }
 .punta-blocco { fill: var(--ruolo-linea); pointer-events: none; }
