@@ -574,7 +574,7 @@ function ridisegna() {
   const unita = unitaDi(schemaCorrente);
   const lato = unita ? `Special teams · ${unita.nome}` : NOMI_LATO[schemaCorrente.lato];
   const ribaltato = schemaCorrente.ribaltato ? " (ribaltata)" : "";
-  $("#info-schema").textContent = `${lato} · ${formatoDi(schemaCorrente).nome} · ${nomeFormazione(schemaCorrente)}${ribaltato} ·`;
+  $("#info-schema").textContent = `${lato} · ${formatoDi(schemaCorrente).nome} · ${nomeFormazione(schemaCorrente)}${ribaltato}`;
   $("#btn-ribalta").classList.toggle("attivo", !!schemaCorrente.ribaltato);
   mostraFormazioni();
   mostraLegenda();
@@ -592,6 +592,7 @@ function ridisegna() {
   if (typeof Coperture !== "undefined") Coperture.mostra();
   if (typeof AltraFormazione !== "undefined") AltraFormazione.aggiorna();
   if (typeof Commenti !== "undefined") { Commenti.mostra(); Commenti.mostraFirma(); }
+  if (typeof Pannello !== "undefined") Pannello.aggiorna(); // riassunti dei riquadri chiusi
 }
 
 /* ---------- Salvataggio automatico ----------
@@ -689,9 +690,15 @@ function mostraFormazioni() {
 /* ---------- Formato: 11, 9, 7 o Flag 5 ---------- */
 function mostraFormato() {
   // Il formato è del playbook: qui lo mostriamo e basta
+  // Una riga sola: «Formato   Tackle · 9 giocatori»
   if (playbookCorrente) {
-    $("#formato-fisso").textContent = `${descriviPlaybook(playbookCorrente)} · deciso dal playbook`;
+    const f = $("#formato-fisso");
+    f.innerHTML = "<span>Formato</span><b></b>";
+    f.querySelector("b").textContent = descriviPlaybook(playbookCorrente);
+    f.title = "Il formato lo decide il playbook";
   }
+  $("#formato-fisso").hidden = !playbookCorrente;
+  $("#titolo-formato").hidden = $("#scelta-formato").hidden;
   const gruppo = $("#scelta-formato");
   const id = formatoDi(schemaCorrente).id;
   const bottoni = [...gruppo.querySelectorAll(".segmento")];
@@ -1058,6 +1065,7 @@ function selezionaGiocatore(id) {
   giocatoreSelezionato = id;
   disegnaCampo(svgCampo, schemaCorrente, { selezionato: id }); // mostra le maniglie della traccia
   mostraInfoGiocatore();
+  if (typeof Pannello !== "undefined") Pannello.aggiorna();
 }
 
 // Trova la maniglia (punto della traccia) vicina al mouse

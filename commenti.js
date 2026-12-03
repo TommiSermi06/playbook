@@ -166,6 +166,7 @@ const Commenti = (() => {
       if (righe.length) conteggi.set(id, righe.length); else conteggi.delete(id);
       if (prima !== righe.length && playbookCorrente) aggiornaRiga(id);
       disegna();
+      if (typeof Pannello !== "undefined") Pannello.aggiorna();
     } catch (e) {
       if (/commenti\.sql/.test(e.message)) manca = true;
       disegna({ errore: e.message });
@@ -265,6 +266,7 @@ const Commenti = (() => {
       conteggi.set(schema.id, (conteggi.get(schema.id) || 0) + 1);
       disegna();
       aggiornaRiga(schema.id);
+      if (typeof Pannello !== "undefined") Pannello.aggiorna();
       const nuova = document.querySelector("#pannello-commenti .commenti-input");
       if (nuova) nuova.focus();
     } catch (e) {
@@ -283,6 +285,7 @@ const Commenti = (() => {
       if (n > 0) conteggi.set(c.schema_id, n); else conteggi.delete(c.schema_id);
       disegna();
       aggiornaRiga(c.schema_id);
+      if (typeof Pannello !== "undefined") Pannello.aggiorna();
     } catch (e) {
       mostraAvviso(e.message);
     }

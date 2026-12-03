@@ -1346,10 +1346,9 @@ body.schema-bloccato .campo-cornice::after {
 .versione {
   margin: 0 -12px;
   padding: 0 16px 10px;
-  background: var(--sfondo-laterale);
+  background: var(--sfondo-laterale); /* pieno: gli schemi sotto non si vedono in trasparenza */
   font-size: 11px;
-  color: var(--testo-secondario);
-  opacity: 0.7;
+  color: color-mix(in srgb, var(--testo-secondario) 75%, transparent);
   position: sticky;
   bottom: 0;
 }
@@ -3652,8 +3651,7 @@ html[data-tema="chiaro"] .end-zone-scritta, .stampa .end-zone-scritta { fill: rg
 /* Commenti dello staff e novità (commenti.js) */
 #titolo-commenti[hidden], .pannello-commenti[hidden], .modificato-da[hidden] { display: none; }
 .modificato-da { color: var(--testo-secondario); }
-.modificato-da::before { content: "· "; }
-.stato-salvataggio:empty + .modificato-da::before { content: none; }
+.stato-salvataggio:not(:empty)::before, .modificato-da::before { content: "· "; }
 .commenti-aiuto { margin: 0 0 8px; font-size: 12.5px; line-height: 1.4; }
 .commenti-errore { margin: 0 0 8px; font-size: 12.5px; color: var(--rosso); }
 .commenti-filo { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-bottom: 8px; }
@@ -3678,3 +3676,60 @@ html[data-tema="chiaro"] .end-zone-scritta, .stampa .end-zone-scritta { fill: rg
   background: var(--accento); box-shadow: 0 0 0 3px var(--accento-tenue);
 }
 .riga.attiva .pallino-novita { background: var(--testo-su-accento); }
+
+/* ==========================================================================
+   PANNELLO DI DESTRA: riquadri che si chiudono (pannello.js)
+   ========================================================================== */
+.pannello > .titolo-sezione {
+  display: flex; align-items: center; gap: 7px;
+  margin: 14px 2px 6px; padding: 4px 6px; border-radius: 7px;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.pannello > .titolo-sezione[hidden] { display: none; }
+.pannello > .titolo-sezione::before {
+  content: ""; flex: none; width: 0; height: 0;
+  border-left: 5px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+  transform: rotate(90deg); transition: transform 0.15s ease; opacity: 0.8;
+}
+.pannello > .titolo-sezione.chiuso::before { transform: none; }
+.pannello > .titolo-sezione:hover { color: var(--testo); background: var(--sfondo-hover); }
+.pannello > .titolo-sezione:focus-visible { outline: 2px solid var(--accento); outline-offset: 1px; }
+.pannello > .titolo-sezione.chiuso { margin-bottom: 0; }
+.pannello > .titolo-sezione.chiuso.attaccato { margin-top: 2px; }
+.pannello > .titolo-sezione.chiuso::after {
+  content: attr(data-riassunto); margin-left: auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 600; color: var(--accento);
+}
+.pannello .riquadro-chiuso { display: none !important; }
+
+/* Formato: una riga sola */
+.formato-fisso { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.formato-fisso[hidden] { display: none; }
+.formato-fisso span { font-weight: 500; color: var(--testo-secondario); }
+.formato-fisso b { font-weight: 600; }
+/* La sezione sta con la categoria: stessa card, attaccata sotto */
+.card-sezione { margin-top: 8px; }
+
+/* Testata dell'editor: se lo spazio non basta, i pulsanti restano solo icona
+   (il nome dello schema si legge sempre; il testo resta nel suggerimento al passaggio) */
+.editor-testa { container-type: inline-size; }
+@container (max-width: 1000px) {
+  .editor-testa .etichetta-btn { display: none; }
+  .editor-testa .btn-strumento { padding: 0 7px; }
+  .editor-testa .divisore { margin: 0 3px; }
+}
+.editor-titoli { min-width: 220px; }
+
+/* Riga di aiuto sotto il campo: corta, il resto dietro «? Scorciatoie» */
+.btn-scorciatoie {
+  padding: 1px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+  color: var(--accento); background: transparent; border: 1px solid color-mix(in srgb, var(--accento) 40%, transparent);
+}
+.btn-scorciatoie:hover { background: var(--accento-tenue); }
+.griglia-scorciatoie {
+  display: grid; grid-template-columns: repeat(3, auto 1fr); gap: 5px 10px; align-items: center;
+  max-width: 760px; margin: 10px auto 0; padding: 10px 14px; text-align: left;
+  border-radius: 10px; background: var(--sfondo-card);
+}
+.griglia-scorciatoie kbd { justify-self: end; white-space: nowrap; }

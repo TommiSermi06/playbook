@@ -163,10 +163,14 @@ function ordinaSchemi(lista) {
     || nomeFormazione(a).localeCompare(nomeFormazione(b), "it")
     || (a.nome || "").localeCompare(b.nome || "", "it"));
 }
-/* L'ordine scelto dal coach sul computer (playbook.ordine); se non c'è,
-   per numero di chiamata. Gli schemi nuovi stanno in cima, come sul computer. */
+/* L'ordine del playbook (playbook.ordine), lo stesso del computer; gli
+   schemi nuovi stanno in cima, dal più recente, come sul computer. Se l'ordine
+   non c'è ancora (il proprietario non ha aperto il playbook sul computer
+   dalla 0.69): dal più recente, poi per nome. */
 function ordinaComePlaybook(lista, pb) {
-  if (!pb || !Array.isArray(pb.ordine) || !pb.ordine.length) return ordinaSchemi(lista);
+  if (!pb || !Array.isArray(pb.ordine) || !pb.ordine.length) {
+    return [...lista].sort((a, b) => (b.creato || 0) - (a.creato || 0) || (a.nome || "").localeCompare(b.nome || "", "it"));
+  }
   const posto = new Map(pb.ordine.map((x, i) => [x, i]));
   return [
     ...lista.filter((s) => !posto.has(s.id)).sort((a, b) => (b.creato || 0) - (a.creato || 0)),

@@ -190,6 +190,21 @@ function percorso(punti) {
 
 // Accorcia la linea alla fine (per lasciare spazio alla punta della freccia)
 // (funziona anche sulle linee curve, fatte di tanti piccoli segmenti)
+// Toglie il primo tratto lungo «quanto» (la linea parte dal bordo della pedina)
+function daBordo(punti, quanto) {
+  let resto = quanto;
+  for (let i = 1; i < punti.length; i++) {
+    const a = punti[i - 1], b = punti[i];
+    const lung = Math.hypot(b.x - a.x, b.y - a.y);
+    if (lung > resto) {
+      const f = resto / lung;
+      return [{ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f }, ...punti.slice(i)];
+    }
+    resto -= lung;
+  }
+  return punti; // traccia più corta del bordo: la lasciamo intera
+}
+
 function accorcia(punti, quanto) {
   const risultato = [...punti];
   let resto = quanto;
@@ -290,6 +305,8 @@ function disegnaTraccia(genitore, g, { anima = false, idMaschera = "", scala = 1
   const ang = Math.atan2(fine.y - prima.y, fine.x - prima.x);
 
   let lineaPunti = info.fine === "freccia" ? accorcia(punti, 0.7 * scala) : punti;
+  // Difensori (solo la lettera, senza cerchio): la linea parte dal bordo, non copre la lettera
+  if (g.forma === "lettera") lineaPunti = daBordo(lineaPunti, RAGGIO_GIOCATORE * 1.1 * scala);
   if (info.ondulata) lineaPunti = ondulata(lineaPunti);
   const d = percorso(lineaPunti);
 
@@ -734,9 +751,29 @@ function aggiornaSuggerimento() {
       `<kbd>doppio clic</kbd> o <kbd>Invio</kbd> per finire · <kbd>Esc</kbd> annulla`;
   } else {
     s.classList.remove("in-disegno");
-    s.innerHTML = `Clic su un giocatore per le tracce · trascina per spostare · <kbd>Maiusc</kbd>+clic o riquadro: più giocatori · ` +
-      `<kbd>Maiusc</kbd> aggancia alla mezza yarda · <kbd>←↑↓→</kbd> sposta · ` +
-      `<kbd>R</kbd> ribalta · <kbd>L</kbd> blocca · <kbd>${TASTO_CMD}Z</kbd> annulla`;
+    // Corto: il resto delle scorciatoie sta dietro «?»
+    s.innerHTML = `Clic su un giocatore per le tracce · trascina per spostare · ` +
+      `<button type="button" class="btn-scorciatoie" aria-expanded="${scorciatoieAperte}">${scorciatoieAperte ? "Chiudi" : "? Scorciatoie"}</button>`;
+    if (scorciatoieAperte) {
+      const voci = [
+        ["Maiusc+clic o riquadro", "più giocatori insieme"], ["Maiusc mentre trascini", "aggancia alla mezza yarda"],
+        ["←↑↓→", "sposta il giocatore scelto"], ["R", "ribalta destra/sinistra"], ["L", "blocca lo schema"],
+        ["P", "riunione"], ["N", "nuovo schema"], [`${TASTO_CMD}Z`, "annulla"], [`${TASTO_CMD}D`, "duplica"],
+        [`${TASTO_CMD}K`, "cerca dappertutto"], [`${TASTO_CMD}P`, "stampa"], ["Esc", "chiude menu e finestre"],
+      ];
+      const griglia = document.createElement("span");
+      griglia.className = "griglia-scorciatoie";
+      for (const [tasto, cosa] of voci) {
+        const k = document.createElement("kbd");
+        k.textContent = tasto;
+        const t = document.createElement("span");
+        t.textContent = cosa;
+        griglia.append(k, t);
+      }
+      s.appendChild(griglia);
+    }
+    s.querySelector(".btn-scorciatoie").addEventListener("click", () => { scorciatoieAperte = !scorciatoieAperte; aggiornaSuggerimento(); });
   }
 }
+let scorciatoieAperte = false;
 aggiornaSuggerimento();

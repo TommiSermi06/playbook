@@ -3,6 +3,16 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.69 — rifiniture: pannello più corto, testata, ordine uguale ovunque
+
+- **Pannello di destra a riquadri** (`pannello.js`): clic sul titolo di un riquadro per chiuderlo o riaprirlo; l'app ricorda come l'hai lasciato (su questo dispositivo). Di partenza sono chiusi «Difesa/Attacco avversario», «Funziona contro» e «Commenti dello staff». Un riquadro chiuso mostra accanto al titolo cosa c'è dentro (es. «C1 · C3», «#12 · 2 situazioni», «💬 3»)
+- **Formato** in una riga sola; **Sezione** sotto «Categoria e tag» (prima sembrava parte di «Giocatore selezionato»)
+- **Testata dell'editor**: se lo spazio non basta, Riunione, Depth chart, Blocca, Note e Ribalta restano solo icona (il nome al passaggio del mouse): il nome dello schema si legge sempre. Sparito il «·» appeso in fondo alla riga sotto
+- **Sotto il campo** solo l'essenziale; le altre scorciatoie dietro «? Scorciatoie»
+- **Difesa**: le tracce partono dal bordo della lettera, non la coprono più
+- **Barra di sinistra**: sotto «Versione» non si vedono più gli schemi in trasparenza
+- **Stesso ordine degli schemi** su computer, telefono, stampa e link dei giocatori: se non hai mai riordinato a mano, l'ordine che vedi sul computer diventa quello del playbook appena lo apri; gli schemi nuovi stanno in cima, dal più recente, ovunque
+
 ## Versione 0.68 — l'editor: coperture, più schemi insieme, commenti dello staff
 
 - **🛡 Coperture automatiche** (`coperture.js`, schemi di difesa, card «Copertura»): un clic su **C0, C1, C2, 2M, C3, C4, C6** e ogni difensore ha il suo compito: la linea in rush, le zone già disegnate della misura giusta (terzi, metà, quarti, flat, curl, hook), le marcature a uomo sui ricevitori e i back (se manca l'attacco avversario ne mette uno pronto), chi avanza in blitz. Chi prende cosa lo decide la posizione (la scelta con meno strada per tutti) con un occhio al ruolo: i DB in profondità, i corner nelle zone larghe, i LB sotto o in blitz. Poi si ritocca a mano; Ctrl+Z torna a prima. Avvisa se un ricevitore resta libero

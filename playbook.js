@@ -164,7 +164,8 @@ function schemiDelPlaybook(id = playbookCorrente && playbookCorrente.id) {
   if (!pb || !Array.isArray(pb.ordine) || !pb.ordine.length) return schemi;
   const posto = new Map(pb.ordine.map((x, i) => [x, i]));
   return [
-    ...schemi.filter((s) => !posto.has(s.id)),
+    // Quelli nuovi (non ancora nell'ordine) in cima, dal più recente: come sul telefono
+    ...schemi.filter((s) => !posto.has(s.id)).sort((a, b) => (b.creato || 0) - (a.creato || 0)),
     ...schemi.filter((s) => posto.has(s.id)).sort((a, b) => posto.get(a.id) - posto.get(b.id)),
   ];
 }
@@ -380,10 +381,24 @@ function apriPlaybook(id) {
   if (ultimo) apriEditor(ultimo.id);
   else { scegliLato("attacco"); mostraElenco(); }
   if (typeof Commenti !== "undefined") Commenti.caricaConteggi(pb); // 💬 nell'elenco
+  fissaOrdineSeManca(pb);
   // L'app "entra" nel playbook con la stessa animazione del login
   document.body.classList.remove("app-pronta");
   void document.body.offsetWidth;
   document.body.classList.add("app-pronta");
+}
+
+/* Stesso ordine dappertutto (computer, telefono, stampa, link dei giocatori):
+   se il proprietario non ha mai riordinato a mano, l'ordine che vede adesso
+   sul computer diventa quello del playbook (prima il telefono usava il suo). */
+function fissaOrdineSeManca(pb) {
+  if (!pb || (typeof CODICE_VISTA !== "undefined" && CODICE_VISTA) || Playbook.permesso(pb.id) !== "proprietario") return;
+  if (Array.isArray(pb.ordine) && pb.ordine.length) return;
+  const ids = schemiDelPlaybook(pb.id).filter((s) => !s.bozza).map((s) => s.id);
+  if (ids.length < 2) return;
+  pb.ordine = ids;
+  Playbook.salva(pb);
+  if (typeof aggiornaOrdineSeCondiviso === "function") aggiornaOrdineSeCondiviso(pb.id);
 }
 
 function aggiornaTestaPlaybook() {
