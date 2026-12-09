@@ -49,6 +49,7 @@ const Ricerca = (() => {
       ["☑ Scegli più schemi", "modifica insieme selezione multipla tutti elimina", () => Multipla.entra(), pb && typeof Multipla !== "undefined" && !(typeof modificheVietate === "function" && modificheVietate())],
       ["☀️ Tema chiaro / 🌙 scuro", "tema colori notte giorno", () => impostaTema(temaChiaro() ? "scuro" : "chiaro"), true],
       ["🏠 I tuoi playbook", "home playbook", () => mostraHome(), pb],
+      ["💾 Copia di sicurezza", "backup salva file ripristina esporta", () => CopiaSicurezza.apri(), typeof CopiaSicurezza !== "undefined" && !(typeof CODICE_VISTA !== "undefined" && CODICE_VISTA)],
       ["🔒 PIN e Face ID", "accesso blocco pin", () => Blocco.apriImpostazioni(Cloud.utente, { squadra: { nome: Squadra.nome, logo: Squadra.logo } }), Cloud.utente && Cloud.utente.id !== "locale"],
     ];
     // Le coperture automatiche, se è aperto uno schema di difesa

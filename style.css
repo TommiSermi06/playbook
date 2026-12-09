@@ -3758,3 +3758,26 @@ html[data-tema="chiaro"] .end-zone-riga { stroke: rgba(255, 255, 255, 0.18); }
   padding: 6px 10px 2px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em;
   text-transform: uppercase; color: var(--testo-secondario);
 }
+
+/* Copia di sicurezza (sicurezza.js) */
+.sicurezza-foglio { width: min(520px, 100%); }
+.sicurezza-corpo { display: flex; flex-direction: column; gap: 12px; }
+.sicurezza-corpo .quiz-testo { margin: 0; }
+.sicurezza-stato { border-radius: 12px; background: var(--sfondo-grigio); overflow: hidden; }
+.sicurezza-riga { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; font-size: 13.5px; }
+.sicurezza-riga + .sicurezza-riga { border-top: 1px solid var(--separatore); }
+.sicurezza-riga > span { color: var(--testo-secondario); }
+.sicurezza-riga > b { font-weight: 600; text-align: right; }
+.sicurezza-auto { cursor: pointer; }
+.sicurezza-auto > span { color: var(--testo); }
+.sicurezza-ora { align-self: flex-start; }
+.sicurezza-come h3 { margin: 4px 0 4px; font-size: 14px; }
+.sicurezza-come p { margin: 0 0 6px; font-size: 13px; line-height: 1.45; color: var(--testo-secondario); }
+.sicurezza-consiglio { font-style: italic; }
+.sicurezza-lista { display: flex; flex-direction: column; gap: 6px; }
+.sicurezza-voce { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--sfondo-grigio); cursor: pointer; }
+.sicurezza-voce input { width: 18px; height: 18px; accent-color: var(--accento); }
+.sicurezza-voce-testi { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sicurezza-voce-testi b { font-size: 14px; }
+.sicurezza-voce-testi small { font-size: 12px; color: var(--testo-secondario); }
+.home-azioni #btn-sicurezza { white-space: nowrap; }

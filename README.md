@@ -3,6 +3,13 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.74 — copia di sicurezza automatica
+
+- **💾 Copia di sicurezza** (`sicurezza.js`, computer): una volta a settimana, quando apri Playbook sul computer, l'app scarica da sola nella cartella Download un file con tutto: playbook (anche quelli condivisi con te), schemi, formazioni, rosa e depth chart, protezioni, piani partita, sezioni e ordine, partite e scouting. È in più rispetto alla cronologia online: la copia resta sul tuo computer
+- **Finestra «💾 Copia di sicurezza»** (home accanto a «Importa», menu ⋯ del playbook, Ctrl+K): ultima e prossima copia, «Scarica una copia adesso», copia automatica sì/no (vale per questo computer)
+- **Ripristino**: «I tuoi playbook» → Importa → il file della copia → scegli quali playbook riportare. Tornano come copie accanto a quelli che hai («Offense (copia del 9 dic)»), con schemi, depth chart, piani, partite e scouting; non si sovrascrive niente
+- Nel menu ⋯ la vecchia «Esporta (copia di sicurezza)» si chiama ora «Esporta questo playbook in un file» (il file da dare a un altro coach)
+
 ## Versione 0.73 — analisi automatica del video nascosta
 
 - **🤖 Analizza il video da solo** è nascosta: sulle riprese vere non leggeva abbastanza bene. Lo scouting resta com'era: video sul computer o link Hudl, e le azioni si segnano a mano (le azioni già salvate dall'analisi restano). Il codice è ancora in `scouting-auto.js`: per riaccenderla, `ANALISI_AUTOMATICA = true` in `scouting-pc.js` e lo script di nuovo in `index.html`

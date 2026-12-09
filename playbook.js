@@ -330,7 +330,8 @@ function apriMenuScheda(bottone, pb) {
     ["Playbook", [
       ["Duplica (una copia tutta mia)", () => duplicaPlaybook(pb)],
       ["Copia schemi in un altro playbook…", () => apriCopiaDa(pb)],
-      ["Esporta (copia di sicurezza)", () => esportaPlaybook(pb)],
+      ["Esporta questo playbook in un file", () => esportaPlaybook(pb)],
+      ["💾 Copia di sicurezza di tutto…", () => CopiaSicurezza.apri()],
     ]],
     [null, [["Lascia il playbook…", () => lasciaPlaybook(pb), "distruttiva"]]],
   ] : [
@@ -341,7 +342,8 @@ function apriMenuScheda(bottone, pb) {
       ["Condividi e co-allenatori…", () => apriFoglioCondividi(pb)],
       ["Duplica", () => duplicaPlaybook(pb)],
       ["Copia schemi in un altro playbook…", () => apriCopiaDa(pb)],
-      ["Esporta (copia di sicurezza)", () => esportaPlaybook(pb)],
+      ["Esporta questo playbook in un file", () => esportaPlaybook(pb)],
+      ["💾 Copia di sicurezza di tutto…", () => CopiaSicurezza.apri()],
     ]],
     ["Strumenti", [
       ["Rinomina un ruolo…", () => apriRinominaRuolo(pb)],
@@ -654,6 +656,11 @@ async function importaDaFile(file) {
     dati = JSON.parse(await file.text());
   } catch {
     mostraAvviso("Il file non è un playbook valido");
+    return;
+  }
+  // Il file della copia di sicurezza (sicurezza.js): si sceglie cosa ripristinare
+  if (dati && dati.tipo === "playbook-app/copia-sicurezza" && typeof CopiaSicurezza !== "undefined") {
+    CopiaSicurezza.apriRipristino(dati);
     return;
   }
   if (!dati || dati.tipo !== TIPO_FILE || !dati.playbook || !Array.isArray(dati.schemi)) {
