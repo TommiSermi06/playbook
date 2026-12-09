@@ -3,6 +3,10 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.75 — note sulla linea
+
+- **Note sulla linea** (pannello «Linea» dello schema d'attacco): un riquadro per scrivere in generale come blocchiamo in quello schema (chiamate del centro, combo, aggiustamenti contro certi fronti). Si salvano con lo schema (`schema.notaLinea`) e compaiono nel foglio di stampa **«Linea (OL)»**: sotto i compiti nelle schede, su una riga sotto lo schema nella tabella. Col riquadro chiuso, accanto al titolo compare «✎ note»; negli schemi bloccati si leggono soltanto
+
 ## Versione 0.74 — copia di sicurezza automatica
 
 - **💾 Copia di sicurezza** (`sicurezza.js`, computer): una volta a settimana, quando apri Playbook sul computer, l'app scarica da sola nella cartella Download un file con tutto: playbook (anche quelli condivisi con te), schemi, formazioni, rosa e depth chart, protezioni, piani partita, sezioni e ordine, partite e scouting. È in più rispetto alla cronologia online: la copia resta sul tuo computer

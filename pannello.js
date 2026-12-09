@@ -87,7 +87,7 @@ const Pannello = (() => {
     r["titolo-copertura"] = s.copertura && typeof COPERTURE !== "undefined" ? (COPERTURE.find((c) => c.id === s.copertura) || {}).nome || "" : "";
     const prot = typeof Linea !== "undefined" ? Linea.protezioneDi(s) : null;
     const compiti = typeof Linea !== "undefined" ? Linea.compiti(s).size : 0;
-    r["titolo-linea"] = [prot ? prot.nome : "", compiti ? `${compiti} compiti` : ""].filter(Boolean).join(" · ");
+    r["titolo-linea"] = [prot ? prot.nome : "", compiti ? `${compiti} compiti` : "", (s.notaLinea || "").trim() ? "✎ note" : ""].filter(Boolean).join(" · ");
     r["titolo-contro"] = (s.contro || []).map((id) => (id.startsWith("f:") ? id.slice(2) : (typeof DIFESE !== "undefined" && (DIFESE.coperture.find((c) => c.id === id) || {}).sigla) || id.toUpperCase())).join(" · ");
     const sit = (s.situazioni || []).length;
     r["sez-partita"] = [s.chiamata ? "#" + s.chiamata : "", sit ? `${sit} ${sit === 1 ? "situazione" : "situazioni"}` : "", s.meta ? `meta a ${s.meta}` : ""].filter(Boolean).join(" · ");

@@ -3781,3 +3781,20 @@ html[data-tema="chiaro"] .end-zone-riga { stroke: rgba(255, 255, 255, 0.18); }
 .sicurezza-voce-testi b { font-size: 14px; }
 .sicurezza-voce-testi small { font-size: 12px; color: var(--testo-secondario); }
 .home-azioni #btn-sicurezza { white-space: nowrap; }
+
+/* Note sulla linea (linea-pc.js): pannello e foglio «Linea (OL)» */
+.linea-note-blocco { display: flex; flex-direction: column; gap: 5px; margin: 10px 0 4px; }
+.linea-note-titolo { font-size: 12.5px; font-weight: 700; }
+.linea-note-schema {
+  width: 100%; min-height: 64px; resize: vertical; padding: 8px 10px; border-radius: 9px;
+  border: 1px solid var(--separatore); background: var(--sfondo-grigio); color: var(--testo); font: inherit; font-size: 13px; line-height: 1.4;
+}
+.linea-note-aiuto { font-size: 11.5px; color: var(--testo-secondario); }
+.linea-note-testo { margin: 0; font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.linea-stampa-note {
+  margin: 0; font-size: 7.5pt; line-height: 1.3; color: var(--inchiostro); white-space: pre-wrap;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+}
+.linea-stampa-note b { font-weight: 800; }
+.linea-stampa-tabella tr.riga-note-linea td { height: auto; padding: 0.6mm 1.5mm 1mm 4mm; font-size: 7.5pt; font-style: italic; background: transparent !important; border-top: 0; white-space: normal; }
+.linea-stampa-tabella tr.riga-note-linea td b { font-style: normal; }

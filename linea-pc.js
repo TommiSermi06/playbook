@@ -69,6 +69,9 @@ const LineaPC = (() => {
     const compiti = Linea.compiti(schemaCorrente, pb);
     const posti = Depth.posti(schemaCorrente);
     const bloccato = Boolean(schemaCorrente.bloccato) || modificheVietate();
+    // Se stavi scrivendo nelle note, dopo il ridisegno torni lì (stesso punto)
+    const scrivendo = document.activeElement && document.activeElement.classList.contains("linea-note-schema")
+      ? { inizio: document.activeElement.selectionStart, fine: document.activeElement.selectionEnd } : null;
     box.innerHTML = "";
 
     // Protezione
@@ -183,6 +186,31 @@ const LineaPC = (() => {
       box.appendChild(el("p", "testo-secondario linea-info", `«${prot.nome}» è usata in ${n} ${n === 1 ? "schema" : "schemi"}. Le righe chiare vengono dalla protezione; cambiandone una, vale solo per questo schema.`));
     }
 
+    // Note sulla linea: come blocchiamo in questo schema, in generale (finiscono nel foglio «Linea (OL)»)
+    const blocco = el("div", "linea-note-blocco");
+    blocco.appendChild(el("span", "linea-note-titolo", "Note sulla linea"));
+    if (bloccato) {
+      blocco.appendChild(el("p", "linea-note-testo" + (schemaCorrente.notaLinea ? "" : " testo-secondario"), schemaCorrente.notaLinea || "Nessuna nota."));
+    } else {
+      const area = el("textarea", "linea-note-schema");
+      area.rows = 3;
+      area.maxLength = 600;
+      area.placeholder = "Come blocchiamo in questo schema: es. «Zone a sinistra, il C chiama il Mike; contro il 3-tech LG e C fanno combo al LB»";
+      area.value = schemaCorrente.notaLinea || "";
+      area.setAttribute("aria-label", "Note sulla linea per questo schema");
+      area.addEventListener("input", () => {
+        if (schemaCorrente.bloccato) return;
+        const v = area.value.slice(0, 600);
+        if (v.trim()) schemaCorrente.notaLinea = v; else delete schemaCorrente.notaLinea;
+        salvaTraPoco();
+        if (typeof Pannello !== "undefined") Pannello.aggiorna();
+      });
+      area.addEventListener("keydown", (e) => { if (e.key === "Escape") area.blur(); });
+      blocco.appendChild(area);
+      blocco.appendChild(el("small", "linea-note-aiuto", "Compaiono nel foglio di stampa «Linea (OL)»."));
+    }
+    box.appendChild(blocco);
+
     // Sigle sul campo
     const vista = el("label", "riga-mostra linea-vista");
     const cb = el("input", "interruttore");
@@ -199,6 +227,10 @@ const LineaPC = (() => {
     cb2.addEventListener("change", () => { CampoExtra.impostaFrecce(cb2.checked); ridisegna(); if (typeof mostraElenco === "function") mostraElenco(); });
     vista2.append(cb2, document.createTextNode(" Frecce di blocco sul campo"));
     box.appendChild(vista2);
+    if (scrivendo) {
+      const a = box.querySelector(".linea-note-schema");
+      if (a) { a.focus(); a.setSelectionRange(scrivendo.inizio, scrivendo.fine); }
+    }
   }
 
   // «Salva come protezione…»: nome in linea
@@ -432,8 +464,18 @@ function costruisciFoglioLinea(opzioni, contenitore) {
       xMedia.set(posto, v);
     }
     const colonne = [...xMedia.entries()].sort((a, b) => a[1].somma / a[1].n - b[1].somma / b[1].n).map(([k]) => k);
-    const perPagina = 22;
-    const pagine = Math.max(1, Math.ceil(schemi.length / perPagina));
+    // Righe per pagina: uno schema = una riga, due se ha le note
+    const RIGHE = 22;
+    const gruppi = [];
+    let corrente = [], usate = 0;
+    for (const s of schemi) {
+      const r = (s.notaLinea || "").trim() ? 2 : 1;
+      if (corrente.length && usate + r > RIGHE) { gruppi.push(corrente); corrente = []; usate = 0; }
+      corrente.push(s);
+      usate += r;
+    }
+    if (corrente.length || !gruppi.length) gruppi.push(corrente);
+    const pagine = gruppi.length;
     for (let n = 0; n < pagine; n++) {
       const pag = elemento("section", "pagina-stampa pagina-linea orizzontale");
       pag.appendChild(intestazione(`Compiti della linea · ${pb.nome}`, n + 1, pagine));
@@ -444,7 +486,7 @@ function costruisciFoglioLinea(opzioni, contenitore) {
       for (const k of colonne) testa.appendChild(elemento("th", "", Depth.descriviPosto(k).testo));
       testa.appendChild(elemento("th", "col-altri", "Altri che bloccano"));
       t.appendChild(testa);
-      for (const s of schemi.slice(n * perPagina, (n + 1) * perPagina)) {
+      for (const s of gruppi[n]) {
         const compiti = Linea.compiti(s, pb);
         const perPosto = new Map([...compiti.entries()].map(([g, c]) => [c.posto, { g, c }]));
         const tr = elemento("tr");
@@ -464,6 +506,15 @@ function costruisciFoglioLinea(opzioni, contenitore) {
           .map(([g, c]) => `${nomePosto(c.posto, g)}: ${(Linea.regola(c.regola) || {}).sigla || ""}${c.nota ? " " + c.nota : ""}`);
         tr.appendChild(elemento("td", "col-altri", altri.join(" · ")));
         t.appendChild(tr);
+        if ((s.notaLinea || "").trim()) {
+          const trNote = elemento("tr", "riga-note-linea");
+          const td = elemento("td", "", "");
+          td.colSpan = colonne.length + 3;
+          td.appendChild(elemento("b", "", "Note: "));
+          td.appendChild(document.createTextNode(s.notaLinea.trim()));
+          trNote.appendChild(td);
+          t.appendChild(trNote);
+        }
       }
       pag.appendChild(t);
       pag.appendChild(legendaLinea());
@@ -505,6 +556,12 @@ function costruisciFoglioLinea(opzioni, contenitore) {
         t.appendChild(tr);
       }
       scheda.appendChild(t);
+      if ((s.notaLinea || "").trim()) {
+        const note = elemento("p", "linea-stampa-note");
+        note.appendChild(elemento("b", "", "Note: "));
+        note.appendChild(document.createTextNode(s.notaLinea.trim()));
+        scheda.appendChild(note);
+      }
       griglia.appendChild(scheda);
     }
     if (!schemi.length) griglia.appendChild(elemento("p", "", "Nessuno schema d'attacco da stampare."));
