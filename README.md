@@ -3,6 +3,11 @@
 App web per allenatori di football americano: crea il tuo playbook di attacco e di difesa.
 Pensata prima di tutto per il computer (mouse e tastiera); la versione per telefono e tablet arriverà dopo.
 
+## Versione 0.76 — stampare una sola sezione
+
+- **Stampa di una sezione**: in «Cosa stampare» ci sono anche le sezioni del playbook («📁 O-LINE · Attacco», con il numero di schemi). Si stampa qualunque foglio (playbook, wristband, call sheet, Linea (OL)…) con i soli schemi di quella sezione, nell'ordine dell'elenco; il nome della sezione va nel titolo
+- **⋯ della sezione** nell'elenco → «🖨 Stampa questa sezione»: apre la stampa con la sezione già scelta (anche per lo staff; rinomina, sposta ed elimina restano al proprietario)
+
 ## Versione 0.75 — note sulla linea
 
 - **Note sulla linea** (pannello «Linea» dello schema d'attacco): un riquadro per scrivere in generale come blocchiamo in quello schema (chiamate del centro, combo, aggiustamenti contro certi fronti). Si salvano con lo schema (`schema.notaLinea`) e compaiono nel foglio di stampa **«Linea (OL)»**: sotto i compiti nelle schede, su una riga sotto lo schema nella tabella. Col riquadro chiuso, accanto al titolo compare «✎ note»; negli schemi bloccati si leggono soltanto

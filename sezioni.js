@@ -69,14 +69,17 @@ function intestazioneSezione(gruppo, { chiusa, filtrato }) {
     timer = setTimeout(() => commutaSezione(chiave), e.detail > 1 ? 99999 : 230);
   });
   li.addEventListener("keydown", (e) => { if (e.key === "Enter" && !filtrato) commutaSezione(chiave); });
-  if (sez && puoGestireSezioni()) {
+  // ⋯ della sezione: «Stampa» per tutti, rinomina/sposta/elimina per il proprietario
+  if (sez) {
     const altro = document.createElement("button");
     altro.type = "button";
     altro.className = "menu-sezione-btn";
     altro.textContent = "⋯";
-    altro.title = "Rinomina, sposta o elimina la sezione";
+    altro.title = puoGestireSezioni() ? "Stampa, rinomina, sposta o elimina la sezione" : "Stampa la sezione";
     altro.addEventListener("click", (e) => { e.stopPropagation(); apriMenuSezione(altro, sez); });
     li.appendChild(altro);
+  }
+  if (sez && puoGestireSezioni()) {
     li.addEventListener("dblclick", (e) => {
       clearTimeout(timer);
       if (!e.target.closest(".menu-sezione-btn")) rinominaSezioneInRiga(li, sez);
@@ -257,10 +260,13 @@ function apriMenuSezione(bottone, sez) {
   const stessoLato = sezioniDel(sez.lato);
   const i = stessoLato.findIndex((s) => s.id === sez.id);
   const voci = [
-    ["✏️ Rinomina", () => { const li = document.querySelector(`.intestazione-sezione[data-sezione="${sez.id}"]`); if (li) rinominaSezioneInRiga(li, sez); }],
-    ...(i > 0 ? [["↑ Sposta su", () => spostaSezione(sez, -1)]] : []),
-    ...(i < stessoLato.length - 1 ? [["↓ Sposta giù", () => spostaSezione(sez, 1)]] : []),
-    ["🗑 Elimina sezione", () => eliminaSezione(sez), "distruttiva"],
+    ["🖨 Stampa questa sezione", () => stampaSezione(sez)],
+    ...(puoGestireSezioni() ? [
+      ["✏️ Rinomina", () => { const li = document.querySelector(`.intestazione-sezione[data-sezione="${sez.id}"]`); if (li) rinominaSezioneInRiga(li, sez); }],
+      ...(i > 0 ? [["↑ Sposta su", () => spostaSezione(sez, -1)]] : []),
+      ...(i < stessoLato.length - 1 ? [["↓ Sposta giù", () => spostaSezione(sez, 1)]] : []),
+      ["🗑 Elimina sezione", () => eliminaSezione(sez), "distruttiva"],
+    ] : []),
   ];
   for (const [testo, azione, classe] of voci) {
     const b = document.createElement("button");
@@ -274,6 +280,12 @@ function apriMenuSezione(bottone, sez) {
   const r = bottone.getBoundingClientRect();
   menu.style.left = `${Math.min(innerWidth - menu.offsetWidth - 8, r.left)}px`;
   menu.style.top = `${Math.min(innerHeight - menu.offsetHeight - 8, r.bottom + 4)}px`;
+}
+// Apre la stampa con «Cosa stampare» = questa sezione (si sceglie poi il foglio)
+function stampaSezione(sez) {
+  if (typeof opzioniStampa === "undefined" || typeof apriFoglioStampa !== "function") return;
+  opzioniStampa.cosa = "sezione:" + sez.id;
+  apriFoglioStampa();
 }
 function chiudiMenuSezione() {
   const m = $("#menu-sezione");

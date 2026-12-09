@@ -263,13 +263,25 @@ function schemiDaStampare(cosa) {
   const piano = typeof Piani !== "undefined" ? Piani.daCosa(cosa) : null;
   if (piano) return Piani.schemiDelPiano(piano);
   let schemi = schemiDelPlaybook();
+  // Una sezione (sezioni.js): solo i suoi schemi, nell'ordine dell'elenco
+  const sez = sezioneDaCosa(cosa);
+  if (sez) return schemi.filter((s) => s.lato === sez.lato && s.sezione === sez.id);
   if (cosa === "schema" && schemaCorrente) schemi = [Dati.trova(schemaCorrente.id)];
   else if (ORDINE_LATI.includes(cosa)) schemi = schemi.filter((s) => s.lato === cosa);
   return ORDINE_LATI.flatMap((lato) => schemi.filter((s) => s.lato === lato)); // attacco, difesa, special teams
 }
 
+// «sezione:<id>» → la sezione del playbook aperto (o null)
+function sezioneDaCosa(cosa) {
+  if (!String(cosa || "").startsWith("sezione:") || !playbookCorrente) return null;
+  const pb = Playbook.trova(playbookCorrente.id) || playbookCorrente;
+  return ((pb && pb.sezioni) || []).find((x) => x.id === cosa.slice(8)) || null;
+}
+
 function titoloStampa(cosa, schemi) {
   const nome = playbookCorrente ? playbookCorrente.nome : "Playbook";
+  const sez = sezioneDaCosa(cosa);
+  if (sez) return `${nome} · ${sez.nome}`;
   const piano = typeof Piani !== "undefined" ? Piani.daCosa(cosa) : null;
   if (piano) return `${nome} · Piano ${Piani.titoloPiano(piano)}`;
   if (cosa === "schema") return schemi[0].nome || "Schema";

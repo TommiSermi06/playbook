@@ -453,6 +453,7 @@ function costruisciFoglioLinea(opzioni, contenitore) {
   const nomePosto = (posto, g) => (posto ? Depth.descriviPosto(posto).testo : g.etichetta);
   const testoProt = (s) => { const p = Linea.protezioneDi(s, pb); return p ? p.nome : ""; };
   const titoloSchema = (s) => `${s.chiamata ? s.chiamata + " · " : ""}${s.nome || "Senza nome"}`;
+  const sezLinea = typeof sezioneDaCosa === "function" ? sezioneDaCosa(opzioni.cosa) : null; // stampa di una sola sezione
 
   if (opzioni.stileLinea === "tabella") {
     // Le colonne: i posti della linea, da sinistra a destra (posizione media)
@@ -478,7 +479,7 @@ function costruisciFoglioLinea(opzioni, contenitore) {
     const pagine = gruppi.length;
     for (let n = 0; n < pagine; n++) {
       const pag = elemento("section", "pagina-stampa pagina-linea orizzontale");
-      pag.appendChild(intestazione(`Compiti della linea · ${pb.nome}`, n + 1, pagine));
+      pag.appendChild(intestazione(`Compiti della linea · ${pb.nome}${sezLinea ? " · " + sezLinea.nome : ""}`, n + 1, pagine));
       const t = elemento("table", "linea-stampa-tabella");
       const testa = elemento("tr");
       testa.appendChild(elemento("th", "col-schema", "Schema"));
@@ -528,7 +529,7 @@ function costruisciFoglioLinea(opzioni, contenitore) {
   const pagine = Math.max(1, Math.ceil(schemi.length / perPagina));
   for (let n = 0; n < pagine; n++) {
     const pag = elemento("section", "pagina-stampa pagina-linea");
-    pag.appendChild(intestazione(`Compiti della linea · ${pb.nome}`, n + 1, pagine));
+    pag.appendChild(intestazione(`Compiti della linea · ${pb.nome}${sezLinea ? " · " + sezLinea.nome : ""}`, n + 1, pagine));
     const griglia = elemento("div", "linea-stampa-griglia");
     for (const s of schemi.slice(n * perPagina, (n + 1) * perPagina)) {
       const scheda = elemento("article", "linea-stampa-scheda");
